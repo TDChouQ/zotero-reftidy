@@ -33,14 +33,16 @@ Zotero 的标题字段支持 `<sub>` 标记，用 Zotero 在 Word 里插入参�
 2. Zotero → 工具 → 插件 → 右上角齿轮 → Install Plugin From File，选择下载的文件
 3. 重启 Zotero
 
-适用于 Zotero 7–10，已在 Zotero 10.0.8 上测试。
+适用于 Zotero 7–10，已在 Zotero 10.0.8 上测试。从 1.2.0 起支持自动更新：发布新版本后，Zotero 会自动检测并安装，无需手动下载。
 
 ## 开发
 
 ```bash
 node tests/test_core.js      # 运行识别规则测试
-python scripts/build.py      # 打包到 dist/
+python scripts/build.py      # 打包到 dist/，并更新 update.json
 ```
+
+发布新版本：修改 `addon/manifest.json` 中的版本号 → 运行 `scripts/build.py` → 提交并推送 `update.json` → 用 `gh release create v<版本号> dist/ChemSub-<版本号>.xpi` 发布。
 
 识别规则在 `addon/chemsub.js`，菜单、自动处理和撤销在 `addon/plugin.js`。
 
