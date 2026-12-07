@@ -1,4 +1,4 @@
-"""Render ChemSub icon (option C: X with lowered 2) to PNG at all sizes, plus SVG sources.
+"""Render the RefTidy (formerly ChemSub) icon (option C: X with lowered 2) to PNG at all sizes, plus SVG sources.
 Full design for >=48 px; simplified design (no dashed baseline / arrow, bigger glyphs) for <=32 px."""
 import os
 from PIL import Image, ImageDraw, ImageFont

@@ -1,5 +1,5 @@
-// node tests/test_core.js
-const ChemSub = require('../addon/chemsub.js');
+// node tests/test_subscript.js
+const RTSubscript = require('../addon/subscript.js');
 
 const cases = [
   ['Spent LiFePO4 cathodes', 'Spent LiFePO<sub>4</sub> cathodes'],
@@ -24,7 +24,7 @@ const cases = [
 
 let fail = 0;
 for (const [input, expected] of cases) {
-  const got = ChemSub.convert(input).title;
+  const got = RTSubscript.convert(input).title;
   const ok = got === expected;
   if (!ok) fail++;
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${input}  ->  ${got}`);

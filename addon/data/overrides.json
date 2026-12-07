@@ -1,0 +1,8 @@
+{
+ "_note": "Word-level outputs that take precedence over LTWA, so generated abbreviations follow the Elsevier/CASSI usage the user targets.",
+ "words": {
+  "management": "Manage.",
+  "alloys": "Alloys",
+  "alloy": "Alloy"
+ }
+}

@@ -1,6 +1,6 @@
-/* ChemSub core: add <sub> markup to chemical formulas in a title string.
+/* RefTidy subscript core: add <sub> markup to chemical formulas in a title string.
    Pure function, no Zotero dependency (also runs under Node for testing). */
-var ChemSub = (function () {
+var RTSubscript = (function () {
   const ELEM = new Set(('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr ' +
     'Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os ' +
     'Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am').split(' '));
@@ -60,4 +60,4 @@ var ChemSub = (function () {
   }
   return { convert };
 })();
-if (typeof module !== 'undefined') module.exports = ChemSub;
+if (typeof module !== 'undefined') module.exports = RTSubscript;

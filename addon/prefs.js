@@ -1,2 +1,3 @@
-pref("extensions.chemsub.autoOnAdd", true);
-pref("extensions.chemsub.lastBatch", "[]");
+pref("extensions.reftidy.subOnAdd", true);
+pref("extensions.reftidy.abbrOnAdd", true);
+pref("extensions.reftidy.lastBatch", "[]");

@@ -1,28 +1,29 @@
-/* ChemSub bootstrap (Zotero 7+) */
-var ChemSubPlugin;
+/* RefTidy bootstrap (Zotero 7+) */
+var RefTidyPlugin;
 
 function install() {}
 function uninstall() {}
 
 async function startup({ id, version, rootURI }) {
   await Zotero.initializationPromise;
-  Services.scriptloader.loadSubScript(rootURI + 'chemsub.js');
+  Services.scriptloader.loadSubScript(rootURI + 'subscript.js');
+  Services.scriptloader.loadSubScript(rootURI + 'abbrev.js');
   Services.scriptloader.loadSubScript(rootURI + 'plugin.js');
-  ChemSubPlugin.init({ id, version, rootURI });
-  for (const win of Zotero.getMainWindows()) ChemSubPlugin.addMenus(win);
+  await RefTidyPlugin.init({ id, version, rootURI });
+  for (const win of Zotero.getMainWindows()) RefTidyPlugin.addMenus(win);
 }
 
 function onMainWindowLoad({ window }) {
-  ChemSubPlugin && ChemSubPlugin.addMenus(window);
+  RefTidyPlugin && RefTidyPlugin.addMenus(window);
 }
 
 function onMainWindowUnload({ window }) {
-  ChemSubPlugin && ChemSubPlugin.removeMenus(window);
+  RefTidyPlugin && RefTidyPlugin.removeMenus(window);
 }
 
 function shutdown() {
-  if (!ChemSubPlugin) return;
-  for (const win of Zotero.getMainWindows()) ChemSubPlugin.removeMenus(win);
-  ChemSubPlugin.shutdown();
-  ChemSubPlugin = undefined;
+  if (!RefTidyPlugin) return;
+  for (const win of Zotero.getMainWindows()) RefTidyPlugin.removeMenus(win);
+  RefTidyPlugin.shutdown();
+  RefTidyPlugin = undefined;
 }

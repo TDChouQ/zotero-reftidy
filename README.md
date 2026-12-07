@@ -1,20 +1,48 @@
-# ChemSub · 化学式下标
+# RefTidy · 文献信息整理
 
-<img src="addon/icons/icon96.png" width="72" align="right" alt="ChemSub icon">
+<img src="addon/icons/icon96.png" width="72" align="right" alt="RefTidy icon">
 
-一个 Zotero 插件：自动给文献标题里的化学式加下标，例如 `LiFePO4` → LiFePO<sub>4</sub>。
+一个用于 Zotero 7–10 的轻量文献信息整理插件，提供两项常用功能：
 
-Zotero 的标题字段支持 `<sub>` 标记，用 Zotero 在 Word 里插入参考文献时，下标会直接显示出来，不用再手动改，刷新引用也不会丢。
+1. **化学式自动加下标**：给文献标题中的化学式添加 `<sub>` 标记（如 `LiFePO4` → LiFePO<sub>4</sub>），在 Word 插入与刷新参考文献时下标自动生效、不会丢失。
+2. **期刊缩写自动补全（ISO 4 带点格式）**：为期刊论文补全规范的带点缩写（如 `Advanced Materials` → `Adv. Mater.`），优先查内置期刊对照表，未命中时按 ISO 4（LTWA）规则本地生成，全程离线、无网络请求。
 
-## 功能
+## 功能与菜单
 
-- **新导入的文献自动处理**：条目一加入文库就自动加下标
-- **右键处理所选条目**：选中文献 → 右键 →“化学式加下标”
-- **整库处理**：工具 → ChemSub 化学式下标 → 处理整个“我的文库”（先显示要改几条，确认后才改）
-- **一键撤销**：同一菜单下“撤销上一次批量处理”
-- 只改标题；已经手动加过 `<sub>`/`<sup>` 的标题不会动
+- **新条目自动整理**：文献加入文库 1 秒后自动执行已启用的整理项（化学式加下标 / 补全期刊缩写），两项变更合并为单次保存，不覆盖批量处理的撤销记录。
+- **条目右键菜单**（选中文献 → 右键）：
+  - `化学式加下标`
+  - `补全期刊缩写`（直接执行并弹出统计摘要）
+- **分类右键菜单**（选中分类 → 右键）：
+  - `补全本分类的期刊缩写（含子分类）`（递归包含所有子分类中的常规文献，先显示统计预览、确认后执行；非真实分类时自动隐藏）
+- **工具菜单**（`工具 → RefTidy`）：
+  - `整个“我的文库”：化学式加下标…`
+  - `整个“我的文库”：补全期刊缩写…`
+  - `撤销上一次批量处理`（仅当字段仍等于上次写入的值时才恢复，同时撤销标签变更）
+  - `新条目自动加下标` / `新条目自动补全期刊缩写` 快捷开关
+  - `RefTidy 设置…`（直接打开 Zotero 设置中的 RefTidy 面板）
 
-## 识别示例
+## 设置
+
+可在 **Zotero 设置 → RefTidy** 面板或 **工具 → RefTidy** 菜单中随时开关：
+
+- `新条目自动加下标`（`extensions.reftidy.subOnAdd`，默认开启）
+- `新条目自动补全期刊缩写`（`extensions.reftidy.abbrOnAdd`，默认开启）
+
+## 期刊缩写判定规则
+
+仅处理 `journalArticle`（期刊论文），其余文献类型直接跳过：
+
+1. **优先查内置对照表**（`addon/data/journals.json`）：对刊名做 HTML 实体解码、去标签、Unicode NFKC、小写、去标点与句首 `the` 后精确匹配。
+2. **未命中时按 ISO 4 / LTWA 规则生成**（`addon/data/overrides.json` + `addon/data/ltwa.json`）：保留单字刊名（如 `Nature`、`Nanoscale`）、全大写缩略词（如 `ACS`、`IEEE`）、带数字或内嵌大写的品牌词（如 `ChemSusChem`、`WIREs`、`eScience`）以及分辑字母（如 `A`、`B`）；去除停用词；按词级覆盖 → 精确词表 → 单数形式 → 最长词干匹配并生成带点缩写。含中文或非拉丁字母的刊名不生成、直接跳过。
+3. **保护已有规范缩写**：
+   - 若“期刊缩写”为空，或与完整刊名相同：写入目标缩写。
+   - 若已有缩写**包含句点 `.`**（如 `Adv. Mater.`、`J. Phys.: Condens. Matter`）：视为已有规范缩写，**绝不覆盖**。
+   - 若已有缩写**不含句点**：去点后与目标一致则补上句点（如 `Nat Energy` → `Nat. Energy`）；若不一致，仅在命中内置对照表时用权威表值纠正（如 `Adv Funct Materials` → `Adv. Funct. Mater.`），否则跳过（标记为“无法确认”）。
+   - 若缺少完整刊名但已有无点缩写：尝试通过内置对照表反向匹配补点（如 `Nat Commun` → `Nat. Commun.`）。
+4. **抽查标签**：由 LTWA 规则自动生成的条目会加上 `reftidy:abbr-auto` 标签，方便筛选复核；日后若命中内置对照表并更新，会自动移除该标签。
+
+## 化学式识别示例
 
 | 原标题 | 处理后 |
 |---|---|
@@ -25,26 +53,35 @@ Zotero 的标题字段支持 `<sub>` 标记，用 Zotero 在 Word 里插入参�
 | Na3V2(PO4)3 | Na<sub>3</sub>V<sub>2</sub>(PO<sub>4</sub>)<sub>3</sub> |
 | Ti3C2Tx、SiOx | Ti<sub>3</sub>C<sub>2</sub>T<sub>x</sub>、SiO<sub>x</sub> |
 
-不会被改动的写法：离子（Fe3+）、层状氧化物结构标记（P2-type、O3-type）、软件名（CP2K）、缩写（NCM811、CO2RR、COVID-19）。
+不会被改动的写法：离子（`Fe3+`）、层状氧化物结构标记（`P2-type`、`O3-type`）、软件名（`CP2K`）、常见缩略词（`NCM811`、`CO2RR`、`COVID-19`），以及已手动包含 `<sub>`/`<sup>` 的标题。
+
+## 数据来源
+
+- **LTWA 缩写词表**（`addon/data/ltwa.json`）：由 ISSN 国际中心（[issn.org](https://www.issn.org/)）发布的 LTWA `2021-07-02` 版本转换生成，原始 CSV 取自 [github.com/JabRef/ltwa](https://github.com/JabRef/ltwa)。该副本把多种语言合并在同一行，英文词条有时带有法文/俄文写法（如 `medical → méd.`），转换时对纯 ASCII 词条统一取不带重音的写法（`Med.`）。LTWA 的具体再分发许可未见明确说明（JabRef 的副本也注明“license unclear”），如有权利方异议会及时调整。
+- **内置期刊对照表与词级覆盖**（`addon/data/journals.json`、`addon/data/overrides.json`）：由作者整理维护，部分条目参考了 JabRef 的期刊缩写列表（[abbrv.jabref.org](https://github.com/JabRef/abbrv.jabref.org)，CC0）。缩写风格以 ISO 4 为准（如 `J. Clean. Prod.`、`Sustain.`）；`J. Alloys Compd.`、`J. Environ. Manage.` 这类 Elsevier 通行写法通过词级覆盖保留。
 
 ## 安装
 
-1. 在 [Releases](../../releases) 下载最新的 `ChemSub-x.x.x.xpi`
-2. Zotero → 工具 → 插件 → 右上角齿轮 → Install Plugin From File，选择下载的文件
+1. 在 [Releases](../../releases) 下载最新的 `RefTidy-x.x.x.xpi`
+2. 打开 Zotero → 工具 → 插件 → 右上角齿轮 → Install Plugin From File，选择下载的文件
 3. 重启 Zotero
 
-适用于 Zotero 7–10，已在 Zotero 10.0.8 上测试。从 1.2.0 起支持自动更新：发布新版本后，Zotero 会自动检测并安装，无需手动下载。
+适用于 Zotero 7–10。支持通过 `update.json` 自动检查更新。若此前安装过旧版 ChemSub，建议先卸载 ChemSub 后再安装 RefTidy。
 
-## 开发
+## 开发与发布
+
+无 npm 依赖，使用纯 JavaScript（Node 24 运行测试）与 Python 3.11（生成数据与打包）：
 
 ```bash
-node tests/test_core.js      # 运行识别规则测试
-python scripts/build.py      # 打包到 dist/，并更新 update.json
+python scripts/build_ltwa.py <path-to-ltwa_20210702.csv>  # 从 LTWA CSV 生成 addon/data/ltwa.json
+node tests/test_subscript.js                             # 运行化学式下标测试
+node tests/test_abbrev.js                                # 运行期刊缩写与判定测试
+python scripts/build.py                                  # 打包到 dist/RefTidy-<version>.xpi 并更新 update.json
 ```
 
-发布新版本：修改 `addon/manifest.json` 中的版本号 → 运行 `scripts/build.py` → 提交并推送 `update.json` → 用 `gh release create v<版本号> dist/ChemSub-<版本号>.xpi` 发布。
+发布新版本：更新 `addon/manifest.json` 版本号 → 运行 `python scripts/build.py` → 提交并推送 `update.json` → 执行 `gh release create v<version> dist/RefTidy-<version>.xpi`。
 
-识别规则在 `addon/chemsub.js`，菜单、自动处理和撤销在 `addon/plugin.js`。
+代码结构：化学式规则在 `addon/subscript.js`，期刊缩写与判定逻辑在 `addon/abbrev.js`，Zotero 菜单/自动整理/批量与撤销在 `addon/plugin.js`，设置面板在 `addon/prefs.xhtml`。
 
 ## 许可证
 

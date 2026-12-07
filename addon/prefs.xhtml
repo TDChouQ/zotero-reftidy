@@ -1,0 +1,20 @@
+<vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+      xmlns:html="http://www.w3.org/1999/xhtml"
+      id="reftidy-prefpane">
+  <groupbox>
+    <label><html:h2>新条目自动整理</html:h2></label>
+    <checkbox id="reftidy-pref-sub"
+              label="新条目自动加下标"
+              preference="extensions.reftidy.subOnAdd"/>
+    <description style="margin-inline-start: 24px; opacity: 0.75;">
+      新加入文库的文献标题中含有化学式（如 LiFePO4）时，自动添加 &lt;sub&gt; 下标标记。
+    </description>
+    <checkbox id="reftidy-pref-abbr"
+              label="新条目自动补全期刊缩写"
+              preference="extensions.reftidy.abbrOnAdd"
+              style="margin-top: 8px;"/>
+    <description style="margin-inline-start: 24px; opacity: 0.75;">
+      新加入文库的期刊论文自动补全 ISO 4 带点格式缩写（优先查内置对照表，未命中时按 LTWA 规则生成并加标签 reftidy:abbr-auto）。
+    </description>
+  </groupbox>
+</vbox>

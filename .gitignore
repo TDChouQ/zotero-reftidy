@@ -1,3 +1,4 @@
 dist/
 *.xpi
 __pycache__/
+_report.md
