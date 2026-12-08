@@ -153,6 +153,28 @@ const extraGenCases = [
   ['Medieval Archaeology', 'Mediev. Archaeol.'],
   // trailing hyphen on a word is a separator
   ['Acta Metallurgica Sinica- English Letters', 'Acta Metall. Sin. Engl. Lett.'],
+  // v2.0.1: English LTWA entries that only exist with a diacritic in the merged CSV (bìolog-, medicīn-)
+  ['Electrochimica Acta', 'Electrochim. Acta'],
+  ['Journal of Biological Chemistry', 'J. Biol. Chem.'],
+  ['Bioorganic & Medicinal Chemistry', 'Bioorg. Med. Chem.'],
+  ['Atmospheric Environment', 'Atmos. Environ.'],
+  ['Environmental Science: Atmospheres', 'Environ. Sci. Atmos.'],
+  ['Journal of Central South University', 'J. Cent. South Univ.'],
+  // ... but other languages' rows are not folded onto English words
+  ['Journal of Materiomics', 'J. Materiomics'],
+  // v2.0.1: compound words missing from the LTWA keep the prefix and abbreviate the rest
+  ['Ultrasonics Sonochemistry', 'Ultrason. Sonochem.'],
+  ['Journal of Nanobiotechnology', 'J. Nanobiotechnol.'],
+  ['Journal of Micromechanics and Microengineering', 'J. Micromech. Microeng.'],
+  ['Nanoscale Research Letters', 'Nanoscale Res. Lett.'],
+  ['Nano Energy', 'Nano Energy'],
+  // v2.0.1: multi-word LTWA phrases
+  ['New Zealand Journal of Marine and Freshwater Research', 'N. Z. J. Mar. Freshw. Res.'],
+  ['South African Journal of Chemistry', 'S. Afr. J. Chem.'],
+  ['New Journal of Chemistry', 'New J. Chem.'],
+  ['Hong Kong Medical Journal', 'Hong Kong Med. J.'],
+  // word override: publishers (Elsevier, CASSI, NLM) keep Hydrogen in full; current LTWA would give Hydrog.
+  ['International Journal of Hydrogen Energy', 'Int. J. Hydrogen Energy'],
 ];
 
 let total = 0;

@@ -3,8 +3,8 @@
     "reftidy@tdcq.local": {
       "updates": [
         {
-          "version": "2.0.0",
-          "update_link": "https://github.com/TDChouQ/zotero-reftidy/releases/download/v2.0.0/RefTidy-2.0.0.xpi",
+          "version": "2.0.1",
+          "update_link": "https://github.com/TDChouQ/zotero-reftidy/releases/download/v2.0.1/RefTidy-2.0.1.xpi",
           "applications": {
             "zotero": {
               "strict_min_version": "7.0",

@@ -1,8 +1,9 @@
 {
- "_note": "Word-level outputs that take precedence over LTWA, so generated abbreviations follow the Elsevier/CASSI usage the user targets.",
+ "_note": "Word-level outputs that take precedence over LTWA, so generated abbreviations follow the Elsevier/CASSI usage the user targets (e.g. Int. J. Hydrogen Energy, not the newer LTWA form Hydrog.).",
  "words": {
   "management": "Manage.",
   "alloys": "Alloys",
-  "alloy": "Alloy"
+  "alloy": "Alloy",
+  "hydrogen": "Hydrogen"
  }
 }

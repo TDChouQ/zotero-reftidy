@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "RefTidy · 文献信息整理",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "化学式自动加下标、期刊缩写自动补全（ISO 4 带点格式），支持批量处理与撤销",
   "author": "TDCQ",
   "icons": {

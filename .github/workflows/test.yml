@@ -1,0 +1,43 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Syntax check
+        run: for f in addon/*.js tests/*.js; do node --check "$f"; done
+
+      - name: Data files are valid JSON
+        run: for f in addon/manifest.json addon/data/*.json update.json; do python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f"; done
+
+      - name: Abbreviation tests
+        run: node tests/test_abbrev.js
+
+      - name: Subscript tests
+        run: node tests/test_subscript.js
+
+      - name: Build xpi
+        run: |
+          python scripts/build.py
+          git diff --exit-code update.json || (echo "::error::update.json is out of date: run python scripts/build.py and commit it" && exit 1)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RefTidy-xpi
+          path: dist/*.xpi

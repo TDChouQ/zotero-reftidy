@@ -5,7 +5,12 @@ RefTidyPlugin = {
   PREF_ABBR: 'extensions.reftidy.abbrOnAdd',
   PREF_LAST: 'extensions.reftidy.lastBatch',
   observerID: null,
+  tagObserverID: null,
   paneID: null,
+  TAG_WATCH_MS: 30000,          // how long after an auto-add we guard the auto tag
+  TAG_MAX_RESTORE: 3,           // re-add at most this many times per item, so we never fight another plugin forever
+  _tagWatch: new Map(),         // itemID -> { value, until, restores }
+  _recordChain: null,
   rootURI: '',
   icon: '',
   _abbrevPromise: null,
@@ -18,6 +23,7 @@ RefTidyPlugin = {
     'reftidy-col-abbr',
     'reftidy-tools',
   ],
+  AUTO_RECORD: 'auto-tags.json', // under <Zotero data dir>/reftidy/: items whose abbreviation came from the ISO 4 rules
 
   async init({ id, rootURI } = {}) {
     this.rootURI = rootURI || '';
@@ -85,7 +91,9 @@ RefTidyPlugin = {
             // One transaction per item; auto-on-add does not overwrite lastBatch
             if (changed) await item.saveTx();
           }
-          this.recheckAutoTags(tagged);
+          this.watchAutoTags(tagged);
+          this.recordAuto(items.filter(it => tagged.some(t => t.id === it.id))
+            .map(it => ({ l: it.libraryID, k: it.key, v: it.getField('journalAbbreviation') })), []);
 
           if (subCount && abbrCount) {
             this.toast(`已为新条目加下标 ${subCount} 条、补全期刊缩写 ${abbrCount} 条`);
@@ -99,11 +107,32 @@ RefTidyPlugin = {
         }
       },
     }, ['item'], 'reftidy');
+
+    // Guard the auto tag: right after we tag a new item, Zotero's Connector save session rewrites the item's tags
+    // with the session tag list (saveSession.js -> item.setTags), and other plugins may save a stale tag list too.
+    // Watch tag removals on freshly auto-tagged items and put the tag back while the abbreviation is still ours.
+    this.tagObserverID = Zotero.Notifier.registerObserver({
+      notify: (event, type, ids) => {
+        if (type !== 'item-tag' || event !== 'remove' || !this._tagWatch.size) return;
+        const now = Date.now();
+        for (const pair of ids) {
+          const itemID = parseInt(String(pair).split('-')[0], 10);
+          const w = this._tagWatch.get(itemID);
+          if (!w) continue;
+          if (now > w.until || w.restores >= this.TAG_MAX_RESTORE) { this._tagWatch.delete(itemID); continue; }
+          // let the other save finish before writing again
+          Zotero.Promise.delay(500).then(() => this.restoreAutoTag(itemID)).catch(e => Zotero.logError(e));
+        }
+      },
+    }, ['item-tag'], 'reftidy-tags');
   },
 
   shutdown() {
     if (this.observerID) Zotero.Notifier.unregisterObserver(this.observerID);
     this.observerID = null;
+    if (this.tagObserverID) Zotero.Notifier.unregisterObserver(this.tagObserverID);
+    this.tagObserverID = null;
+    this._tagWatch.clear();
     if (this.paneID && Zotero.PreferencePanes && Zotero.PreferencePanes.unregister) {
       try { Zotero.PreferencePanes.unregister(this.paneID); } catch (e) { Zotero.logError(e); }
     }
@@ -137,23 +166,92 @@ RefTidyPlugin = {
     return this._abbrevPromise;
   },
 
-  /* Other plugins that also react to new items can save a stale tag list right after us and wipe the
-     auto tag. Check again a little later and put it back, as long as the abbreviation is still ours. */
-  recheckAutoTags(list) {
-    if (!list.length) return;
-    (async () => {
-      for (const ms of [3000, 7000]) {
-        await Zotero.Promise.delay(ms);
-        for (const { id, value } of list) {
-          const item = Zotero.Items.get(id);
-          if (!item || item.deleted || item.getField('journalAbbreviation') !== value) continue;
-          if (!item.hasTag(RTAbbrev.TAG)) {
-            item.addTag(RTAbbrev.TAG);
-            await item.saveTx();
-          }
+  /* ---------- Auto tag: guard after auto-add + local record ---------- */
+
+  watchAutoTags(list) {
+    const until = Date.now() + this.TAG_WATCH_MS;
+    for (const { id, value } of list) this._tagWatch.set(id, { value, until, restores: 0 });
+    // one last look when the window closes, in case a removal slipped past the notifier
+    if (list.length) {
+      (async () => {
+        await Zotero.Promise.delay(this.TAG_WATCH_MS);
+        for (const { id } of list) {
+          try { await this.restoreAutoTag(id, true); } catch (e) { Zotero.logError(e); }
+          this._tagWatch.delete(id);
         }
+      })();
+    }
+  },
+
+  /* final = the one-shot check when the watch window closes: it runs even if the restore budget is used up */
+  async restoreAutoTag(itemID, final = false) {
+    const w = this._tagWatch.get(itemID);
+    if (!w || (!final && w.restores >= this.TAG_MAX_RESTORE)) return;
+    const item = Zotero.Items.get(itemID);
+    if (!item || item.deleted || item.getField('journalAbbreviation') !== w.value) {
+      this._tagWatch.delete(itemID);                       // abbreviation changed since: no longer ours
+      return;
+    }
+    if (item.hasTag(RTAbbrev.TAG)) return;
+    w.restores++;
+    item.addTag(RTAbbrev.TAG);
+    await item.saveTx();
+    Zotero.debug(`RefTidy: restored ${RTAbbrev.TAG} on item ${itemID} (${w.restores})`);
+  },
+
+  recordDir() {
+    return Zotero.DataDirectory.dir + (Zotero.isWin ? '\\' : '/') + 'reftidy';
+  },
+
+  recordPath() {
+    return this.recordDir() + (Zotero.isWin ? '\\' : '/') + this.AUTO_RECORD;
+  },
+
+  async readRecord() {
+    try {
+      const txt = await Zotero.File.getContentsAsync(this.recordPath());
+      const arr = JSON.parse(txt);
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];                                           // missing file = empty record
+    }
+  },
+
+  /* Add entries [{l,k,v}] and drop entries [{l,k}] from the record; calls are serialised. */
+  recordAuto(add, drop) {
+    if (!add.length && !drop.length) return Promise.resolve();
+    const run = async () => {
+      const rec = await this.readRecord();
+      const key = e => e.l + '/' + e.k;
+      const map = new Map(rec.map(e => [key(e), e]));
+      for (const e of drop) map.delete(key(e));
+      for (const e of add) map.set(key(e), { l: e.l, k: e.k, v: e.v });
+      await Zotero.File.createDirectoryIfMissingAsync(this.recordDir());
+      await Zotero.File.putContentsAsync(this.recordPath(), JSON.stringify(Array.from(map.values())));
+    };
+    this._recordChain = (this._recordChain || Promise.resolve()).then(run).catch(e => Zotero.logError(e));
+    return this._recordChain;
+  },
+
+  /* Menu: put the auto tag back on every recorded item whose abbreviation is still the generated one. */
+  async reapplyAutoTags() {
+    await this._recordChain;
+    const rec = await this.readRecord();
+    let restored = 0;
+    const stale = [];
+    for (const e of rec) {
+      const item = Zotero.Items.getByLibraryAndKey(e.l, e.k);
+      if (!item || item.deleted || item.getField('journalAbbreviation') !== e.v) { stale.push(e); continue; }
+      if (!item.hasTag(RTAbbrev.TAG) && item.library.editable) {
+        item.addTag(RTAbbrev.TAG);
+        await item.saveTx();
+        restored++;
       }
-    })().catch(e => Zotero.logError(e));
+    }
+    await this.recordAuto([], stale);
+    this.toast(restored
+      ? `已为 ${restored} 条规则生成的缩写补回标签 ${RTAbbrev.TAG}`
+      : `规则生成的 ${rec.length - stale.length} 条缩写都带着标签 ${RTAbbrev.TAG}，无需补回`);
   },
 
   async readBundled(url) {
@@ -346,6 +444,10 @@ RefTidyPlugin = {
     }
 
     if (batch.length) Zotero.Prefs.set(this.PREF_LAST, JSON.stringify(batch), true);
+    await this.recordAuto(
+      todo.filter(t => t.dec.source === 'ltwa').map(t => ({ l: t.item.libraryID, k: t.item.key, v: t.dec.value })),
+      todo.filter(t => t.dec.source !== 'ltwa').map(t => ({ l: t.item.libraryID, k: t.item.key })),
+    );
     this.toast(
       `已补全 ${batch.length} 条期刊缩写：内置对照表 ${c.table} 条，按 ISO 4 规则生成 ${c.ltwa} 条（加标签 ${RTAbbrev.TAG}，方便抽查）。` +
       `${this.formatSkipSummary(c)}。`
@@ -393,6 +495,7 @@ RefTidyPlugin = {
     if (!batch.length) { this.toast('没有可以撤销的批量处理'); return; }
     if (!Services.prompt.confirm(win, 'RefTidy', `恢复上一次批量处理的 ${batch.length} 条记录？`)) return;
     let n = 0;
+    const dropped = [];
     for (const b of batch) {
       const item = Zotero.Items.getByLibraryAndKey(b.l, b.k);
       const field = b.f || 'title';
@@ -401,8 +504,10 @@ RefTidyPlugin = {
       if (b.tagAdded) item.removeTag(RTAbbrev.TAG);
       if (b.tagRemoved) item.addTag(RTAbbrev.TAG);
       await item.saveTx();
+      if (field === 'journalAbbreviation') dropped.push({ l: b.l, k: b.k });
       n++;
     }
+    await this.recordAuto([], dropped);
     Zotero.Prefs.set(this.PREF_LAST, '[]', true);
     this.toast(`已恢复 ${n} 条记录`);
   },
@@ -467,6 +572,8 @@ RefTidyPlugin = {
       allAbbr.addEventListener('command', () => this.runAllAbbrev(win).catch(e => Zotero.logError(e)));
       const undo = mk('menuitem', { label: '撤销上一次批量处理' });
       undo.addEventListener('command', () => this.undo(win).catch(e => Zotero.logError(e)));
+      const reTag = mk('menuitem', { label: `重新补齐自动标签（${RTAbbrev.TAG}）` });
+      reTag.addEventListener('command', () => this.reapplyAutoTags().catch(e => Zotero.logError(e)));
 
       const subAuto = mk('menuitem', { label: '新条目自动加下标', type: 'checkbox' });
       subAuto.addEventListener('command', () => this.setSubAuto(subAuto.getAttribute('checked') === 'true'));
@@ -484,7 +591,7 @@ RefTidyPlugin = {
       });
 
       pop.append(
-        allSub, allAbbr, undo,
+        allSub, allAbbr, undo, reTag,
         mk('menuseparator'),
         subAuto, abbrAuto,
         mk('menuseparator'),

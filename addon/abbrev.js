@@ -8,12 +8,24 @@ var RTAbbrev = (function () {
     'und', 'für', 'der', 'die', 'das', 'des', 'de', 'du', 'la', 'le', 'les', 'et', 'di', 'del', 'y',
   ]);
   const SECTION_HEADS = new Set(['section', 'part', 'series']);
+  // Combining prefixes for compound words that the LTWA does not list (Bioorganic, Nanostructures, Sonochemistry):
+  // ISO 4 practice keeps the prefix and abbreviates the rest -> Bioorg., Nanostruct., Sonochem.
+  const PREFIXES = [
+    'electro', 'magneto', 'immuno', 'mechano', 'thermo', 'micro', 'macro', 'photo', 'hydro', 'petro', 'astro',
+    'neuro', 'multi', 'piezo', 'ferro', 'chemo', 'radio', 'tribo', 'nano', 'sono', 'agro', 'meta', 'poly',
+    'cryo', 'aero', 'opto', 'cyto', 'bio', 'geo', 'eco',
+  ];
 
   let fullMap = new Map();
   let revMap = new Map();
   let overrideMap = new Map();
   let exactMap = new Map();
   let stemMap = new Map();
+  let phraseMap = new Map();   // first word -> [{ words, stem, abbr }], longest first
+
+  function fold(s) {
+    return s.normalize('NFD').replace(/\p{M}/gu, '');
+  }
 
   function clean(s) {
     if (s == null) return '';
@@ -43,6 +55,7 @@ var RTAbbrev = (function () {
     overrideMap = new Map();
     exactMap = new Map();
     stemMap = new Map();
+    phraseMap = new Map();
 
     if (journals && Array.isArray(journals.entries)) {
       for (const [full, abbr] of journals.entries) {
@@ -64,6 +77,16 @@ var RTAbbrev = (function () {
       }
       if (ltwa.stems) {
         for (const [k, v] of Object.entries(ltwa.stems)) stemMap.set(k, v);
+      }
+      if (ltwa.phrases) {
+        for (const [k, v] of Object.entries(ltwa.phrases)) {
+          const stem = k.endsWith('-');
+          const words = fold(stem ? k.slice(0, -1) : k).split(' ');
+          if (words.length < 2 || words.some(w => !w)) continue;
+          if (!phraseMap.has(words[0])) phraseMap.set(words[0], []);
+          phraseMap.get(words[0]).push({ words, stem, abbr: v });
+        }
+        for (const list of phraseMap.values()) list.sort((a, b) => b.words.length - a.words.length);
       }
     }
   }
@@ -105,21 +128,49 @@ var RTAbbrev = (function () {
       const v = overrideMap.get(w);
       return v == null ? word : capFirst(v);
     }
-    if (exactMap.has(w)) {
-      return finishLtwa(word, w, exactMap.get(w));
+    const hit = ltwaLookup(w);
+    if (hit) return finishLtwa(word, w, hit.val);
+
+    // Compound word missing from the LTWA: prefix + abbreviated remainder
+    for (const p of PREFIXES) {
+      if (!w.startsWith(p) || w.length - p.length < 4) continue;
+      const rest = ltwaLookup(w.slice(p.length));
+      if (!rest || rest.val == null) continue;
+      return finishLtwa(word, w, p + rest.val.toLowerCase());
     }
+    return word;
+  }
+
+  /* LTWA entry for a lower-case word: exact form, then singular, then longest stem. val null = "n.a." */
+  function ltwaLookup(w) {
+    if (exactMap.has(w)) return { val: exactMap.get(w) };
     for (const s of singulars(w)) {
-      if (exactMap.has(s)) {
-        return finishLtwa(word, w, exactMap.get(s));
-      }
+      if (exactMap.has(s)) return { val: exactMap.get(s) };
     }
     for (let len = w.length; len >= 3; len--) {
       const sub = w.slice(0, len);
-      if (stemMap.has(sub)) {
-        return finishLtwa(word, w, stemMap.get(sub));
-      }
+      if (stemMap.has(sub)) return { val: stemMap.get(sub) };
     }
-    return word;
+    return null;
+  }
+
+  /* Multi-word LTWA phrase starting at tokens[i] ("New Zealand", "South African"), or null */
+  function matchPhrase(tokens, i) {
+    const list = phraseMap.get(fold(tokens[i].word.toLowerCase()));
+    if (!list) return null;
+    for (const ph of list) {
+      const n = ph.words.length;
+      if (i + n > tokens.length) continue;
+      let ok = true;
+      for (let j = 0; j < n && ok; j++) {
+        const t = fold(tokens[i + j].word.toLowerCase());
+        const last = j === n - 1;
+        ok = (last && ph.stem) ? t.startsWith(ph.words[j]) : t === ph.words[j];
+        if (ok && !last && tokens[i + j].sepAfter) ok = false;   // a phrase does not span a separator
+      }
+      if (ok) return ph;
+    }
+    return null;
   }
 
   function abbrevWord(word) {
@@ -165,28 +216,37 @@ var RTAbbrev = (function () {
 
     if (tokens.length <= 1) return tokens.length === 1 ? tokens[0].word : null;
 
-    // Filter stopwords while preserving section letters (B-Z always; A when terminal, followed by sep, or after Section/Part/Series)
-    const kept = [];
+    // Filter stopwords while preserving section letters (B-Z always; A when terminal, followed by sep, or after Section/Part/Series).
+    // LTWA phrases ("New Zealand" -> "N. Z.") are matched first and kept as one unit.
+    const kept = [];   // { word, fixed }
     for (let i = 0; i < tokens.length; i++) {
+      const ph = matchPhrase(tokens, i);
+      if (ph) {
+        const n = ph.words.length;
+        const orig = tokens.slice(i, i + n).map(t => t.word).join(' ');
+        kept.push({ word: ph.abbr == null ? orig : ph.abbr, orig, fixed: true });
+        i += n - 1;
+        continue;
+      }
       const { word, sepAfter } = tokens[i];
       if (/^[B-Z]$/.test(word)) {
-        kept.push(word);
+        kept.push({ word });
         continue;
       }
       if (word === 'A') {
         const isLast = i === tokens.length - 1;
-        const prev = kept.length ? kept[kept.length - 1].toLowerCase() : '';
-        if (isLast || sepAfter || SECTION_HEADS.has(prev)) kept.push(word);
+        const prev = kept.length ? kept[kept.length - 1].word.toLowerCase() : '';
+        if (isLast || sepAfter || SECTION_HEADS.has(prev)) kept.push({ word });
         continue;
       }
       if (STOPWORDS.has(word.toLowerCase())) continue;
-      kept.push(word);
+      kept.push({ word });
     }
 
     if (kept.length === 0) return null;
-    if (kept.length === 1) return kept[0];
+    if (kept.length === 1) return kept[0].fixed ? kept[0].orig : kept[0].word;
 
-    return kept.map(abbrevWord).join(' ');
+    return kept.map(k => (k.fixed ? k.word : abbrevWord(k.word))).join(' ');
   }
 
   function decide({ itemType, publicationTitle, journalAbbreviation } = {}) {
