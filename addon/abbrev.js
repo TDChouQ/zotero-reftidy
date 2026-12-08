@@ -5,7 +5,9 @@ var RTAbbrev = (function () {
   const ENTITIES = { amp: '&', lt: '<', gt: '>', '#39': "'", quot: '"' };
   const STOPWORDS = new Set([
     'the', 'of', 'and', '&', 'for', 'in', 'on', 'at', 'to', 'by', 'with', 'from', 'an', 'a',
-    'und', 'für', 'der', 'die', 'das', 'des', 'de', 'du', 'la', 'le', 'les', 'et', 'di', 'del', 'y',
+    'und', 'für', 'fur', 'fuer', 'über', 'uber', 'ueber', 'aus', 'zur', 'zum', 'im', 'am', 'vom', 'mit',
+    'der', 'die', 'das', 'des', 'dem', 'den', 'de', 'du', 'la', 'le', 'les', 'et', 'di', 'del', 'della', 'delle', 'dei', 'y',
+    'e', 'em', 'en', 'da', 'do', 'dos', 'para', 'por',
   ]);
   const SECTION_HEADS = new Set(['section', 'part', 'series']);
   // Combining prefixes for compound words that the LTWA does not list (Bioorganic, Nanostructures, Sonochemistry):
@@ -17,6 +19,8 @@ var RTAbbrev = (function () {
   ];
 
   let fullMap = new Map();
+  let issnMap = new Map();     // ISSN -> [{ full, key, abbr }]
+  let prefixKeys = new Map();  // word-prefix of a table title -> abbreviations of the titles it starts, to spot series heads
   let revMap = new Map();
   let overrideMap = new Map();
   let exactMap = new Map();
@@ -51,6 +55,8 @@ var RTAbbrev = (function () {
 
   function init({ journals, ltwa, overrides } = {}) {
     fullMap = new Map();
+    issnMap = new Map();
+    prefixKeys = new Map();
     revMap = new Map();
     overrideMap = new Map();
     exactMap = new Map();
@@ -58,10 +64,24 @@ var RTAbbrev = (function () {
     phraseMap = new Map();
 
     if (journals && Array.isArray(journals.entries)) {
-      for (const [full, abbr] of journals.entries) {
+      for (const [full, abbr, issns] of journals.entries) {
         if (!full || !abbr) continue;
         const fk = norm(full);
         if (fk && !fullMap.has(fk)) fullMap.set(fk, abbr);
+        if (fk) {
+          const ws = fk.split(' ');
+          for (let n = 1; n < ws.length; n++) {
+            const pk = ws.slice(0, n).join(' ');
+            if (!prefixKeys.has(pk)) prefixKeys.set(pk, new Set());
+            prefixKeys.get(pk).add(abbr);
+          }
+        }
+        for (const i of Array.isArray(issns) ? issns : []) {
+          const k = normIssn(i);
+          if (!k) continue;
+          if (!issnMap.has(k)) issnMap.set(k, []);
+          issnMap.get(k).push({ full, key: fk, abbr });
+        }
         const rk = dotless(abbr);
         if (rk && !revMap.has(rk)) revMap.set(rk, abbr);
       }
@@ -94,6 +114,70 @@ var RTAbbrev = (function () {
   function lookup(fullTitle) {
     const k = norm(fullTitle);
     return k ? (fullMap.get(k) || null) : null;
+  }
+
+  function normIssn(s) {
+    const m = String(s || '').toUpperCase().replace(/[^0-9X]/g, '');
+    return /^\d{7}[\dX]$/.test(m) ? m.slice(0, 4) + '-' + m.slice(4) : null;
+  }
+
+  /* all ISSNs in a Zotero ISSN field ("1433-7851, 1521-3773") */
+  function parseIssns(field) {
+    const out = [];
+    for (const m of String(field || '').toUpperCase().matchAll(/\b\d{4}-?\d{3}[\dX]\b/g)) {
+      const k = normIssn(m[0]);
+      if (k && !out.includes(k)) out.push(k);
+    }
+    return out;
+  }
+
+  /* word overlap of two titles, 0..1; "ed" matches "edition" (one word a prefix of the other) */
+  function titleSimilarity(a, b) {
+    const toks = t => norm(t).split(' ').filter(w => w && !STOPWORDS.has(w));
+    const A = toks(a), B = toks(b);
+    if (!A.length || !B.length) return 0;
+    let hit = 0;
+    const used = new Set();
+    for (const x of A) {
+      const j = B.findIndex((y, i) => !used.has(i) && (x === y || (Math.min(x.length, y.length) >= 2 && (x.startsWith(y) || y.startsWith(x)))));
+      if (j >= 0) { used.add(j); hit++; }
+    }
+    return hit / Math.max(A.length, B.length);
+  }
+
+  /* Table entry for a journal: exact title -> ISSN -> title variant. Returns { abbr, via } or null.
+     ISSN: a renamed journal keeps its ISSN, so with several candidates (or a title that clearly differs)
+     the title decides; a title that matches none of them well is left to the generator. */
+  function lookupEx(fullTitle, issnField) {
+    const k = norm(fullTitle);
+    if (k && fullMap.has(k)) return { abbr: fullMap.get(k), via: 'title' };
+
+    const cands = [];
+    for (const i of parseIssns(issnField)) for (const c of issnMap.get(i) || []) if (!cands.includes(c)) cands.push(c);
+    if (cands.length) {
+      const abbrs = [...new Set(cands.map(c => c.abbr))];
+      if (!k) {
+        if (abbrs.length === 1) return { abbr: abbrs[0], via: 'issn' };
+      } else {
+        const scored = cands.map(c => ({ c, s: titleSimilarity(fullTitle, c.full) })).sort((x, y) => y.s - x.s);
+        const best = scored[0];
+        const tie = scored.find(x => x !== best && x.s === best.s && x.c.abbr !== best.c.abbr);
+        if (best.s >= 0.5 && !tie) return { abbr: best.c.abbr, via: 'issn' };
+      }
+    }
+
+    // variants: "Title: subtitle", "Title (Weinheim)", "Title. A, Materials for ..." -> longest table title that is
+    // the start of this one, cut at punctuation; not a series head ("Journal of Physics" in "Journal of Physics: X"),
+    // i.e. a title that longer table titles with other abbreviations also start with
+    const t = clean(fullTitle);
+    const seriesHead = head => [...(prefixKeys.get(head) || [])].some(a => a !== fullMap.get(head));
+    let best = null;
+    for (const m of t.matchAll(/\s*[:;,.(\[–—]|\s+-\s+/g)) {
+      const head = norm(t.slice(0, m.index));
+      if (head && fullMap.has(head) && !seriesHead(head) && (!best || head.length > best.length)) best = head;
+    }
+    if (best) return { abbr: fullMap.get(best), via: 'variant' };
+    return null;
   }
 
   function capFirst(s) {
@@ -150,6 +234,13 @@ var RTAbbrev = (function () {
     for (let len = w.length; len >= 3; len--) {
       const sub = w.slice(0, len);
       if (stemMap.has(sub)) return { val: stemMap.get(sub) };
+    }
+    // German plurals of listed words: Berichte -> Bericht, Nachrichten -> Nachricht
+    // (exact entries only)
+    for (const suf of ['en', 'e', 'n']) {
+      if (w.length - suf.length >= 4 && w.endsWith(suf) && exactMap.has(w.slice(0, -suf.length))) {
+        return { val: exactMap.get(w.slice(0, -suf.length)) };
+      }
     }
     return null;
   }
@@ -249,57 +340,58 @@ var RTAbbrev = (function () {
     return kept.map(k => (k.fixed ? k.word : abbrevWord(k.word))).join(' ');
   }
 
-  function decide({ itemType, publicationTitle, journalAbbreviation } = {}) {
+  function decide({ itemType, publicationTitle, journalAbbreviation, issn } = {}) {
     if (itemType !== 'journalArticle') {
       return { action: 'skip', value: null, source: null, reason: 'not-journal' };
     }
     const full = clean(publicationTitle);
     const cur = clean(journalAbbreviation);
+    const skip = reason => ({ action: 'skip', value: null, source: null, reason });
 
-    // No full title: try reverse map only when current abbreviation has no dots
-    if (!full) {
+    const hit = lookupEx(full, issn);        // exact title, ISSN, or title variant
+    let target = hit ? hit.abbr : null;
+    let source = hit ? 'table' : null;
+    const via = hit ? hit.via : null;
+    const set = (value, src, reason) => (src === 'table' ? { action: 'set', value, source: src, reason, via } : { action: 'set', value, source: src, reason });
+
+    if (!full && !target) {
+      // No full title and no ISSN hit: try the reverse map, only when the current abbreviation has no dots
       if (cur && !cur.includes('.')) {
         const rev = revMap.get(dotless(cur)) || null;
         if (rev) {
-          if (rev === cur) return { action: 'skip', value: null, source: null, reason: 'already-ok' };
-          return { action: 'set', value: rev, source: 'table', reason: 'reverse-table' };
+          if (rev === cur) return skip('already-ok');
+          return { action: 'set', value: rev, source: 'table', reason: 'reverse-table', via: 'reverse' };
         }
       }
-      return { action: 'skip', value: null, source: null, reason: 'no-title' };
+      return skip('no-title');
     }
 
-    let target = lookup(full);
-    let source = target ? 'table' : null;
     if (!target) {
       target = generate(full);
       if (target) source = 'ltwa';
     }
-    if (!target) {
-      return { action: 'skip', value: null, source: null, reason: 'cannot-generate' };
+    if (!target) return skip('cannot-generate');
+
+    if (!cur || (full && norm(cur) === norm(full))) {
+      if (cur === target) return skip('already-ok');
+      return set(target, source, cur ? 'was-full' : 'empty');
     }
 
-    if (!cur || norm(cur) === norm(full)) {
-      if (cur === target) return { action: 'skip', value: null, source: null, reason: 'already-ok' };
-      return { action: 'set', value: target, source, reason: cur ? 'was-full' : 'empty' };
-    }
-
-    if (cur.includes('.')) {
-      return { action: 'skip', value: null, source: null, reason: 'user-dotted' };
-    }
+    if (cur.includes('.')) return skip('user-dotted');
 
     if (dotless(cur) === dotless(target)) {
-      if (cur === target) return { action: 'skip', value: null, source: null, reason: 'already-ok' };
-      return { action: 'set', value: target, source, reason: 'add-dots' };
+      if (cur === target) return skip('already-ok');
+      return set(target, source, 'add-dots');
     }
 
     if (source === 'table') {
-      if (cur === target) return { action: 'skip', value: null, source: null, reason: 'already-ok' };
-      return { action: 'set', value: target, source: 'table', reason: 'table-override' };
+      if (cur === target) return skip('already-ok');
+      return set(target, 'table', 'table-override');
     }
 
-    return { action: 'skip', value: null, source: null, reason: 'unconfirmed' };
+    return skip('unconfirmed');
   }
 
-  return { TAG, init, norm, dotless, lookup, generate, decide };
+  return { TAG, init, norm, dotless, lookup, lookupEx, parseIssns, generate, decide };
 })();
 if (typeof module !== 'undefined') module.exports = RTAbbrev;

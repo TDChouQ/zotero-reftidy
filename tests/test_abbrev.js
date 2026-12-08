@@ -125,6 +125,47 @@ const decisionCases = [
     input: { itemType: 'journalArticle', publicationTitle: 'Journal of Synthetic Catalysis Research', journalAbbreviation: 'JSCR Unrelated' },
     expect: { action: 'skip', value: null, source: null, reason: 'unconfirmed' },
   },
+  // v2.1.0: ISSN and title variants
+  {
+    label: 'ISSN only (no journal title) -> table via ISSN',
+    input: { itemType: 'journalArticle', publicationTitle: '', journalAbbreviation: '', issn: '2058-7546' },
+    expect: { action: 'set', value: 'Nat. Energy', source: 'table', via: 'issn' },
+  },
+  {
+    label: 'ISSN field with two ISSNs and no hyphen',
+    input: { itemType: 'journalArticle', publicationTitle: '', journalAbbreviation: '', issn: '20507488, 2050 7496' },
+    expect: { action: 'set', value: 'J. Mater. Chem. A', source: 'table', via: 'issn' },
+  },
+  {
+    label: 'ISSN shared by two editions -> title decides (Angewandte, PubMed-style title)',
+    input: { itemType: 'journalArticle', publicationTitle: 'Angewandte Chemie (International ed. in English)', journalAbbreviation: '', issn: '1433-7851' },
+    expect: { action: 'set', value: 'Angew. Chem. Int. Ed.', source: 'table', via: 'issn' },
+  },
+  {
+    label: 'renamed journal: old title wins over the shared ISSN',
+    input: { itemType: 'journalArticle', publicationTitle: 'Applied Catalysis B: Environmental', journalAbbreviation: '', issn: '0926-3373' },
+    expect: { action: 'set', value: 'Appl. Catal. B Environ.', source: 'table', via: 'title' },
+  },
+  {
+    label: 'ISSN of an unrelated journal is ignored when the title clearly differs',
+    input: { itemType: 'journalArticle', publicationTitle: 'Journal of Synthetic Catalysis Research', journalAbbreviation: '', issn: '2058-7546' },
+    expect: { action: 'set', value: 'J. Synth. Catal. Res.', source: 'ltwa' },
+  },
+  {
+    label: 'title variant with subtitle -> table via variant',
+    input: { itemType: 'journalArticle', publicationTitle: 'Journal of Materials Chemistry A: Some Future Subtitle', journalAbbreviation: '' },
+    expect: { action: 'set', value: 'J. Mater. Chem. A', source: 'table', via: 'variant' },
+  },
+  {
+    label: 'PubMed-style variant with "(Online)" -> table via variant',
+    input: { itemType: 'journalArticle', publicationTitle: 'Journal of materials chemistry. A, Materials for energy and sustainability (Online)', journalAbbreviation: '' },
+    expect: { action: 'set', value: 'J. Mater. Chem. A', source: 'table', via: 'variant' },
+  },
+  {
+    label: 'series head is not a variant match (Journal of Physics: X stays generated)',
+    input: { itemType: 'journalArticle', publicationTitle: 'Journal of Physics: Imaginary Materials', journalAbbreviation: '' },
+    expect: { action: 'set', value: 'J. Phys. Imaginary Mater.', source: 'ltwa' },
+  },
   {
     label: 'table hit reports source table',
     input: { itemType: 'journalArticle', publicationTitle: 'Nature Energy', journalAbbreviation: '' },
@@ -204,6 +245,7 @@ for (const tc of decisionCases) {
   const res = RTAbbrev.decide(tc.input);
   let ok = res.action === tc.expect.action && res.value === tc.expect.value && res.source === tc.expect.source;
   if (tc.expect.reason !== undefined) ok = ok && res.reason === tc.expect.reason;
+  if (tc.expect.via !== undefined) ok = ok && res.via === tc.expect.via;
   const gotStr = `${res.action}:${res.value} (${res.source}/${res.reason})`;
   const expStr = `${tc.expect.action}:${tc.expect.value} (${tc.expect.source}${tc.expect.reason ? '/' + tc.expect.reason : ''})`;
   report(ok, tc.label, gotStr, expStr);

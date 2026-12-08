@@ -14,11 +14,12 @@
   - `化学式加下标`
   - `补全期刊缩写`（直接执行并弹出统计摘要）
 - **分类右键菜单**（选中分类 → 右键）：
-  - `补全本分类的期刊缩写（含子分类）`（递归包含所有子分类中的常规文献，先显示统计预览、确认后执行；非真实分类时自动隐藏）
+  - `补全本分类的期刊缩写（含子分类）`（递归包含所有子分类中的常规文献；执行前先弹出改动清单，非真实分类时自动隐藏）
 - **工具菜单**（`工具 → RefTidy`）：
   - `整个“我的文库”：化学式加下标…`
   - `整个“我的文库”：补全期刊缩写…`
-  - `撤销上一次批量处理`（仅当字段仍等于上次写入的值时才恢复，同时撤销标签变更）
+  - 分类和整库批量处理前都会先弹出**改动清单**：逐条列出“原值 → 新值”和来源（对照表 / 对照表（ISSN）/ 对照表（刊名变体）/ 规则生成），可搜索、按来源筛选、全选/全不选/反选，只执行勾选的条目，并可导出 CSV（Excel 可直接打开）；“跳过”页列出每条被跳过的原因
+  - `撤销上一次批量处理`（保留最近 5 次批量处理，可逐次撤销；仅当字段仍等于上次写入的值时才恢复，同时撤销标签变更）
   - `重新补齐自动标签（reftidy:abbr-auto）`（插件在本地记录了哪些缩写是按规则生成的；若标签被其他插件或操作删掉，而缩写仍是生成的值，一键补回）
   - `新条目自动加下标` / `新条目自动补全期刊缩写` 快捷开关
   - `RefTidy 设置…`（直接打开 Zotero 设置中的 RefTidy 面板）
@@ -34,7 +35,10 @@
 
 仅处理 `journalArticle`（期刊论文），其余文献类型直接跳过：
 
-1. **优先查内置对照表**（`addon/data/journals.json`）：对刊名做 HTML 实体解码、去标签、Unicode NFKC、小写、去标点与句首 `the` 后精确匹配。
+1. **优先查内置对照表**（`addon/data/journals.json`，约 3,700 种化学、材料、能源、环境期刊）：
+   - 刊名做 HTML 实体解码、去标签、Unicode NFKC、小写、去标点与句首 `the` 后精确匹配；
+   - 刊名对不上时按条目的 **ISSN** 匹配（ISSN 字段可含多个 ISSN）。期刊改名后 ISSN 不变，所以多个候选或刊名明显不同时以刊名为准，例如 `Applied Catalysis B: Environmental` 的老文章仍得到 `Appl. Catal. B Environ.`；
+   - 再试**刊名变体**：带副标题、括号或 PubMed 式写法（如 `Journal of materials chemistry. A, Materials for energy and sustainability`）时，取开头能对上表中刊名的最长部分；`Journal of Physics` 这类系列刊名的前半段不算。
 2. **未命中时按 ISO 4 / LTWA 规则生成**（`addon/data/overrides.json` + `addon/data/ltwa.json`）：保留单字刊名（如 `Nature`、`Nanoscale`）、全大写缩略词（如 `ACS`、`IEEE`）、带数字或内嵌大写的品牌词（如 `ChemSusChem`、`WIREs`、`eScience`）以及分辑字母（如 `A`、`B`）；去除停用词；先整体匹配 LTWA 中的多词短语（如 `New Zealand` → `N. Z.`、`South African` → `S. Afr.`），其余单词按词级覆盖 → 精确词表 → 单数形式 → 最长词干匹配并生成带点缩写；LTWA 未收录的合成词保留前缀、缩写其余部分（如 `Bioorganic` → `Bioorg.`、`Sonochemistry` → `Sonochem.`）。含中文或非拉丁字母的刊名不生成、直接跳过。
 3. **保护已有规范缩写**：
    - 若“期刊缩写”为空，或与完整刊名相同：写入目标缩写。
@@ -59,7 +63,7 @@
 ## 数据来源
 
 - **LTWA 缩写词表**（`addon/data/ltwa.json`）：由 ISSN 国际中心（[issn.org](https://www.issn.org/)）发布的 LTWA `2021-07-02` 版本转换生成，原始 CSV 取自 [github.com/JabRef/ltwa](https://github.com/JabRef/ltwa)。该副本把多种语言合并在同一行，英文词条有时带有法文/俄文写法（如 `medical → méd.`），转换时对纯 ASCII 词条统一取不带重音的写法（`Med.`）；部分英文词条在该副本里只剩带重音的拼法（如 `bìolog-`、`medicīn-`），转换时会为英语/多语种词条补一个去重音的键（只补空缺，不覆盖已有词条），`atmospher-` 这类只剩外文写法的个别词条在 `scripts/build_ltwa.py` 的 `PATCHES` 中补齐。LTWA 的具体再分发许可未见明确说明（JabRef 的副本也注明“license unclear”），如有权利方异议会及时调整。
-- **内置期刊对照表与词级覆盖**（`addon/data/journals.json`、`addon/data/overrides.json`）：由作者整理维护，部分条目参考了 JabRef 的期刊缩写列表（[abbrv.jabref.org](https://github.com/JabRef/abbrv.jabref.org)，CC0）。缩写风格以 ISO 4 为准（如 `J. Clean. Prod.`、`Sustain.`）；`J. Alloys Compd.`、`J. Environ. Manage.` 这类 Elsevier 通行写法通过词级覆盖保留。
+- **内置期刊对照表与词级覆盖**（`addon/data/journals.json`、`addon/data/overrides.json`）：由 `scripts/build_journals.js` 生成——作者整理的 `data/curated.json` 优先；其余条目取自 JabRef 的期刊缩写列表（[abbrv.jabref.org](https://github.com/JabRef/abbrv.jabref.org)，CC0）中化学、材料、能源、环境方向的期刊，统一换算成现行 ISO 4 写法，与规则生成结果冲突的条目按作者在 `data/decisions.csv` 中的裁定处理；ISSN 取自 Crossref 公开的期刊列表（[titleFile.csv](https://ftp.crossref.org/titlelist/titleFile.csv)）。缩写风格以 ISO 4 为准（如 `J. Clean. Prod.`、`Sustain.`）；`J. Alloys Compd.`、`J. Environ. Manage.` 这类 Elsevier 通行写法通过词级覆盖保留。
 
 ## 安装
 
@@ -76,6 +80,7 @@
 ```bash
 python scripts/make_icons.py                             # 生成图标 SVG 与 16–256 px PNG
 python scripts/build_ltwa.py <path-to-ltwa_20210702.csv>  # 从 LTWA CSV 生成 addon/data/ltwa.json
+node scripts/build_journals.js <jabref-dir> <titleFile.csv> [conflicts.csv]  # 生成 journals.json，冲突条目写入 conflicts.csv
 node tests/test_subscript.js                             # 运行化学式下标测试
 node tests/test_abbrev.js                                # 运行期刊缩写与判定测试
 python scripts/build.py                                  # 打包到 dist/RefTidy-<version>.xpi 并更新 update.json

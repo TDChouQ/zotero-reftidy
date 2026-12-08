@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <title>RefTidy · 改动清单</title>
+  <style>
+    :root { color-scheme: light dark; font: message-box; font-size: 13px; }
+    body { margin: 0; display: flex; flex-direction: column; height: 100vh; background: Canvas; color: CanvasText; }
+    header { padding: 12px 16px 6px; }
+    #summary { margin: 0 0 8px; line-height: 1.5; }
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid GrayText; padding: 0 16px; }
+    .tabs button { border: 1px solid transparent; border-bottom: none; background: none; color: inherit; padding: 6px 12px; cursor: pointer; border-radius: 4px 4px 0 0; }
+    .tabs button.on { border-color: GrayText; background: Field; font-weight: 600; margin-bottom: -1px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px; }
+    .bar input[type=search] { flex: 1; min-width: 160px; }
+    .wrap { flex: 1; overflow: auto; margin: 0 16px; border: 1px solid GrayText; background: Field; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 4px 8px; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, GrayText 35%, transparent); }
+    th { position: sticky; top: 0; background: ButtonFace; font-weight: 600; z-index: 1; }
+    td.c, th.c { width: 28px; text-align: center; }
+    td.t { max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    td.new { font-weight: 600; }
+    td.old { opacity: 0.75; }
+    tr.off td:not(.c) { opacity: 0.45; }
+    footer { display: flex; align-items: center; gap: 8px; padding: 10px 16px 12px; }
+    footer .grow { flex: 1; }
+    button.primary { font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <p id="summary"></p>
+  </header>
+  <div class="tabs">
+    <button id="tab-todo" class="on"></button>
+    <button id="tab-skip"></button>
+  </div>
+  <div class="bar">
+    <select id="source"></select>
+    <input id="search" type="search" placeholder="搜索标题、期刊或缩写"/>
+    <span id="selbtns">
+      <button id="all">全选</button>
+      <button id="none">全不选</button>
+      <button id="invert">反选</button>
+    </span>
+    <button id="export">导出 CSV…</button>
+  </div>
+  <div class="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+  <footer>
+    <span id="count"></span>
+    <span class="grow"></span>
+    <button id="cancel">取消</button>
+    <button id="ok" class="primary"></button>
+  </footer>
+  <script src="chrome://reftidy/content/preview.js"/>
+</body>
+</html>

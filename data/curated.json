@@ -1,0 +1,1037 @@
+{
+ "_note": "Author-curated journal table (highest priority; never overridden by the JabRef import). Edit this file, then run: node scripts/build_journals.js <jabref-dir> <crossref-titleFile.csv> [decisions.csv]",
+ "entries": [
+  [
+   "Accounts of Chemical Research",
+   "Acc. Chem. Res."
+  ],
+  [
+   "ACS Applied Electronic Materials",
+   "ACS Appl. Electron. Mater."
+  ],
+  [
+   "ACS Applied Energy Materials",
+   "ACS Appl. Energy Mater."
+  ],
+  [
+   "ACS Applied Materials & Interfaces",
+   "ACS Appl. Mater. Interfaces"
+  ],
+  [
+   "ACS Applied Nano Materials",
+   "ACS Appl. Nano Mater."
+  ],
+  [
+   "ACS Applied Polymer Materials",
+   "ACS Appl. Polym. Mater."
+  ],
+  [
+   "ACS Catalysis",
+   "ACS Catal."
+  ],
+  [
+   "ACS Central Science",
+   "ACS Cent. Sci."
+  ],
+  [
+   "ACS Energy Letters",
+   "ACS Energy Lett."
+  ],
+  [
+   "ACS Materials Letters",
+   "ACS Mater. Lett."
+  ],
+  [
+   "ACS Nano",
+   "ACS Nano"
+  ],
+  [
+   "ACS Omega",
+   "ACS Omega"
+  ],
+  [
+   "ACS Sustainable Chemistry & Engineering",
+   "ACS Sustain. Chem. Eng."
+  ],
+  [
+   "ACS Sustainable Resource Management",
+   "ACS Sustain. Resour. Manage."
+  ],
+  [
+   "Acta Materialia",
+   "Acta Mater."
+  ],
+  [
+   "Advanced Energy and Sustainability Research",
+   "Adv. Energy Sustain. Res."
+  ],
+  [
+   "Advanced Energy Materials",
+   "Adv. Energy Mater."
+  ],
+  [
+   "Advanced Functional Materials",
+   "Adv. Funct. Mater."
+  ],
+  [
+   "Advanced Materials",
+   "Adv. Mater."
+  ],
+  [
+   "Advanced Materials Interfaces",
+   "Adv. Mater. Interfaces"
+  ],
+  [
+   "Advanced Powder Materials",
+   "Adv. Powder Mater."
+  ],
+  [
+   "Advanced Science",
+   "Adv. Sci."
+  ],
+  [
+   "Advanced Sustainable Systems",
+   "Adv. Sustain. Syst."
+  ],
+  [
+   "Analytical Chemistry",
+   "Anal. Chem."
+  ],
+  [
+   "Angewandte Chemie International Edition",
+   "Angew. Chem. Int. Ed."
+  ],
+  [
+   "Applied Catalysis B: Environment and Energy",
+   "Appl. Catal. B Environ. Energy"
+  ],
+  [
+   "Applied Catalysis B: Environmental",
+   "Appl. Catal. B Environ."
+  ],
+  [
+   "Applied Energy",
+   "Appl. Energy"
+  ],
+  [
+   "Applied Physics Letters",
+   "Appl. Phys. Lett."
+  ],
+  [
+   "Applied Surface Science",
+   "Appl. Surf. Sci."
+  ],
+  [
+   "Batteries",
+   "Batteries"
+  ],
+  [
+   "Batteries & Supercaps",
+   "Batteries Supercaps"
+  ],
+  [
+   "Battery Energy",
+   "Battery Energy"
+  ],
+  [
+   "Biochemical Journal",
+   "Biochem. J."
+  ],
+  [
+   "Bioresource Technology",
+   "Bioresour. Technol."
+  ],
+  [
+   "Carbon",
+   "Carbon"
+  ],
+  [
+   "Carbon Energy",
+   "Carbon Energy"
+  ],
+  [
+   "Catalysis Today",
+   "Catal. Today"
+  ],
+  [
+   "Cell Reports Physical Science",
+   "Cell Rep. Phys. Sci."
+  ],
+  [
+   "Ceramics International",
+   "Ceram. Int."
+  ],
+  [
+   "Chem",
+   "Chem"
+  ],
+  [
+   "ChemElectroChem",
+   "ChemElectroChem"
+  ],
+  [
+   "Chemical Communications",
+   "Chem. Commun."
+  ],
+  [
+   "Chemical Engineering Journal",
+   "Chem. Eng. J."
+  ],
+  [
+   "Chemical Engineering Science",
+   "Chem. Eng. Sci."
+  ],
+  [
+   "Chemical Engineering Transactions",
+   "Chem. Eng. Trans."
+  ],
+  [
+   "Chemical Industry and Engineering Progress",
+   "Chem. Ind. Eng. Prog."
+  ],
+  [
+   "Chemical Physics Letters",
+   "Chem. Phys. Lett."
+  ],
+  [
+   "Chemical Reviews",
+   "Chem. Rev."
+  ],
+  [
+   "Chemical Science",
+   "Chem. Sci."
+  ],
+  [
+   "Chemical Society Reviews",
+   "Chem. Soc. Rev."
+  ],
+  [
+   "Chemistry of Materials",
+   "Chem. Mater."
+  ],
+  [
+   "Chemistry – A European Journal",
+   "Chem. Eur. J."
+  ],
+  [
+   "ChemistrySelect",
+   "ChemistrySelect"
+  ],
+  [
+   "Chemosphere",
+   "Chemosphere"
+  ],
+  [
+   "ChemPhysChem",
+   "ChemPhysChem"
+  ],
+  [
+   "ChemPlusChem",
+   "ChemPlusChem"
+  ],
+  [
+   "ChemSusChem",
+   "ChemSusChem"
+  ],
+  [
+   "Chinese Chemical Letters",
+   "Chin. Chem. Lett."
+  ],
+  [
+   "Circular Economy",
+   "Circ. Econ."
+  ],
+  [
+   "Computational Materials Science",
+   "Comput. Mater. Sci."
+  ],
+  [
+   "Computer Physics Communications",
+   "Comput. Phys. Commun."
+  ],
+  [
+   "Coordination Chemistry Reviews",
+   "Coord. Chem. Rev."
+  ],
+  [
+   "Corrosion Science",
+   "Corros. Sci."
+  ],
+  [
+   "Crystals",
+   "Crystals"
+  ],
+  [
+   "Dalton Transactions",
+   "Dalton Trans."
+  ],
+  [
+   "Desalination",
+   "Desalination"
+  ],
+  [
+   "e-Prime - Advances in Electrical Engineering, Electronics and Energy",
+   "e-Prime Adv. Electr. Eng. Electron. Energy"
+  ],
+  [
+   "EcoMat",
+   "EcoMat"
+  ],
+  [
+   "EES Batteries",
+   "EES Batteries"
+  ],
+  [
+   "Electrochemical Energy Reviews",
+   "Electrochem. Energy Rev."
+  ],
+  [
+   "Electrochemical Science Advances",
+   "Electrochem. Sci. Adv."
+  ],
+  [
+   "Electrochemistry Communications",
+   "Electrochem. Commun."
+  ],
+  [
+   "Electrochimica Acta",
+   "Electrochim. Acta"
+  ],
+  [
+   "Energies",
+   "Energies"
+  ],
+  [
+   "Energy",
+   "Energy"
+  ],
+  [
+   "ENERGY & ENVIRONMENTAL MATERIALS",
+   "Energy Environ. Mater."
+  ],
+  [
+   "Energy & Environmental Science",
+   "Energy Environ. Sci."
+  ],
+  [
+   "Energy & Fuels",
+   "Energy Fuels"
+  ],
+  [
+   "Energy Conversion and Management",
+   "Energy Convers. Manage."
+  ],
+  [
+   "Energy Material Advances",
+   "Energy Mater. Adv."
+  ],
+  [
+   "Energy Reports",
+   "Energy Rep."
+  ],
+  [
+   "Energy Storage Materials",
+   "Energy Storage Mater."
+  ],
+  [
+   "Energy Strategy Reviews",
+   "Energy Strategy Rev."
+  ],
+  [
+   "Energy Technology",
+   "Energy Technol."
+  ],
+  [
+   "Environmental Pollution",
+   "Environ. Pollut."
+  ],
+  [
+   "Environmental Science & Technology",
+   "Environ. Sci. Technol."
+  ],
+  [
+   "Environmental Science: Advances",
+   "Environ. Sci. Adv."
+  ],
+  [
+   "Environmental Science: Atmospheres",
+   "Environ. Sci. Atmos."
+  ],
+  [
+   "eScience",
+   "eScience"
+  ],
+  [
+   "eTransportation",
+   "eTransportation"
+  ],
+  [
+   "Exploration",
+   "Exploration"
+  ],
+  [
+   "Frontiers in Chemistry",
+   "Front. Chem."
+  ],
+  [
+   "Frontiers in Materials",
+   "Front. Mater."
+  ],
+  [
+   "Fuel",
+   "Fuel"
+  ],
+  [
+   "Geosystem Engineering",
+   "Geosyst. Eng."
+  ],
+  [
+   "Global Challenges",
+   "Glob. Chall."
+  ],
+  [
+   "Green Chemistry",
+   "Green Chem."
+  ],
+  [
+   "Green Energy & Environment",
+   "Green Energy Environ."
+  ],
+  [
+   "Heliyon",
+   "Heliyon"
+  ],
+  [
+   "Hydrometallurgy",
+   "Hydrometallurgy"
+  ],
+  [
+   "IEEE Communications Surveys & Tutorials",
+   "IEEE Commun. Surv. Tutor."
+  ],
+  [
+   "Indonesian Journal of Chemistry",
+   "Indones. J. Chem."
+  ],
+  [
+   "Industrial & Engineering Chemistry Research",
+   "Ind. Eng. Chem. Res."
+  ],
+  [
+   "Industrial Crops and Products",
+   "Ind. Crops Prod."
+  ],
+  [
+   "InfoMat",
+   "InfoMat"
+  ],
+  [
+   "Inorganic Chemistry",
+   "Inorg. Chem."
+  ],
+  [
+   "Inorganic Chemistry Frontiers",
+   "Inorg. Chem. Front."
+  ],
+  [
+   "Interdisciplinary Materials",
+   "Interdiscip. Mater."
+  ],
+  [
+   "International Journal of Electrical Power & Energy Systems",
+   "Int. J. Electr. Power Energy Syst."
+  ],
+  [
+   "International Journal of Energy Research",
+   "Int. J. Energy Res."
+  ],
+  [
+   "International Journal of Minerals, Metallurgy and Materials",
+   "Int. J. Miner. Metall. Mater."
+  ],
+  [
+   "International Journal of Molecular Sciences",
+   "Int. J. Mol. Sci."
+  ],
+  [
+   "International Journal of Quantum Chemistry",
+   "Int. J. Quantum Chem."
+  ],
+  [
+   "iScience",
+   "iScience"
+  ],
+  [
+   "JOM",
+   "JOM"
+  ],
+  [
+   "Joule",
+   "Joule"
+  ],
+  [
+   "Journal of Alloys and Compounds",
+   "J. Alloys Compd."
+  ],
+  [
+   "Journal of Analytical and Applied Pyrolysis",
+   "J. Anal. Appl. Pyrolysis"
+  ],
+  [
+   "Journal of Applied Crystallography",
+   "J. Appl. Crystallogr."
+  ],
+  [
+   "Journal of Applied Electrochemistry",
+   "J. Appl. Electrochem."
+  ],
+  [
+   "Journal of Applied Physics",
+   "J. Appl. Phys."
+  ],
+  [
+   "Journal of Catalysis",
+   "J. Catal."
+  ],
+  [
+   "Journal of Central South University",
+   "J. Cent. South Univ."
+  ],
+  [
+   "Journal of Chemical Information and Modeling",
+   "J. Chem. Inf. Model."
+  ],
+  [
+   "Journal of Chemical Theory and Computation",
+   "J. Chem. Theory Comput."
+  ],
+  [
+   "Journal of Chemometrics",
+   "J. Chemom."
+  ],
+  [
+   "Journal of Cleaner Production",
+   "J. Clean. Prod."
+  ],
+  [
+   "Journal of Colloid and Interface Science",
+   "J. Colloid Interface Sci."
+  ],
+  [
+   "Journal of Computational Chemistry",
+   "J. Comput. Chem."
+  ],
+  [
+   "Journal of Electroanalytical Chemistry",
+   "J. Electroanal. Chem."
+  ],
+  [
+   "Journal of Electrochemical Science and Technology",
+   "J. Electrochem. Sci. Technol."
+  ],
+  [
+   "Journal of Energy Chemistry",
+   "J. Energy Chem."
+  ],
+  [
+   "Journal of Energy Storage",
+   "J. Energy Storage"
+  ],
+  [
+   "Journal of Environmental Chemical Engineering",
+   "J. Environ. Chem. Eng."
+  ],
+  [
+   "Journal of Environmental Management",
+   "J. Environ. Manage."
+  ],
+  [
+   "Journal of Environmental Sciences",
+   "J. Environ. Sci."
+  ],
+  [
+   "Journal of Fluorine Chemistry",
+   "J. Fluor. Chem."
+  ],
+  [
+   "Journal of Hazardous Materials",
+   "J. Hazard. Mater."
+  ],
+  [
+   "Journal of Industrial and Engineering Chemistry",
+   "J. Ind. Eng. Chem."
+  ],
+  [
+   "Journal of Magnetic Resonance",
+   "J. Magn. Reson."
+  ],
+  [
+   "Journal of Materials Chemistry",
+   "J. Mater. Chem."
+  ],
+  [
+   "Journal of Materials Chemistry A",
+   "J. Mater. Chem. A"
+  ],
+  [
+   "Journal of Materials Chemistry B",
+   "J. Mater. Chem. B"
+  ],
+  [
+   "Journal of Materials Chemistry C",
+   "J. Mater. Chem. C"
+  ],
+  [
+   "Journal of Materials Science",
+   "J. Mater. Sci."
+  ],
+  [
+   "Journal of Materials Science & Technology",
+   "J. Mater. Sci. Technol."
+  ],
+  [
+   "Journal of Materials Science: Materials in Electronics",
+   "J. Mater. Sci. Mater. Electron."
+  ],
+  [
+   "Journal of Membrane Science",
+   "J. Membr. Sci."
+  ],
+  [
+   "Journal of Mining and Metallurgy, Section B: Metallurgy",
+   "J. Min. Metall. Sect. B Metall."
+  ],
+  [
+   "Journal of Molecular Graphics",
+   "J. Mol. Graph."
+  ],
+  [
+   "Journal of Molecular Liquids",
+   "J. Mol. Liq."
+  ],
+  [
+   "Journal of Physical Chemistry A",
+   "J. Phys. Chem. A"
+  ],
+  [
+   "Journal of Physics: Condensed Matter",
+   "J. Phys. Condens. Matter"
+  ],
+  [
+   "Journal of Power Sources",
+   "J. Power Sources"
+  ],
+  [
+   "Journal of Solid State Chemistry",
+   "J. Solid State Chem."
+  ],
+  [
+   "Journal of Sustainable Metallurgy",
+   "J. Sustain. Metall."
+  ],
+  [
+   "Journal of the American Chemical Society",
+   "J. Am. Chem. Soc."
+  ],
+  [
+   "Journal of The Electrochemical Society",
+   "J. Electrochem. Soc."
+  ],
+  [
+   "Journal of the Taiwan Institute of Chemical Engineers",
+   "J. Taiwan Inst. Chem. Eng."
+  ],
+  [
+   "Journal of Thermal Analysis and Calorimetry",
+   "J. Therm. Anal. Calorim."
+  ],
+  [
+   "Journal of Water Process Engineering",
+   "J. Water Process Eng."
+  ],
+  [
+   "Langmuir",
+   "Langmuir"
+  ],
+  [
+   "Langmuir : the ACS journal of surfaces and colloids",
+   "Langmuir"
+  ],
+  [
+   "Magnetic Resonance Letters",
+   "Magn. Reson. Lett."
+  ],
+  [
+   "Materials",
+   "Materials"
+  ],
+  [
+   "Materials & Design",
+   "Mater. Des."
+  ],
+  [
+   "Materials Chemistry and Physics",
+   "Mater. Chem. Phys."
+  ],
+  [
+   "Materials Horizons",
+   "Mater. Horiz."
+  ],
+  [
+   "Materials Research Bulletin",
+   "Mater. Res. Bull."
+  ],
+  [
+   "Materials Today",
+   "Mater. Today"
+  ],
+  [
+   "Materials Today Chemistry",
+   "Mater. Today Chem."
+  ],
+  [
+   "Materials Today Energy",
+   "Mater. Today Energy"
+  ],
+  [
+   "Materials Today Sustainability",
+   "Mater. Today Sustain."
+  ],
+  [
+   "Matter",
+   "Matter"
+  ],
+  [
+   "Membranes",
+   "Membranes"
+  ],
+  [
+   "Metals",
+   "Metals"
+  ],
+  [
+   "Microchimica Acta",
+   "Microchim. Acta"
+  ],
+  [
+   "Minerals Engineering",
+   "Miner. Eng."
+  ],
+  [
+   "Molecules",
+   "Molecules"
+  ],
+  [
+   "Nano Energy",
+   "Nano Energy"
+  ],
+  [
+   "Nano Letters",
+   "Nano Lett."
+  ],
+  [
+   "Nano Research",
+   "Nano Res."
+  ],
+  [
+   "Nano Research Energy",
+   "Nano Res. Energy"
+  ],
+  [
+   "Nano-Micro Letters",
+   "Nano-Micro Lett."
+  ],
+  [
+   "Nanomaterials",
+   "Nanomaterials"
+  ],
+  [
+   "Nanoscale",
+   "Nanoscale"
+  ],
+  [
+   "Nature",
+   "Nature"
+  ],
+  [
+   "Nature Catalysis",
+   "Nat. Catal."
+  ],
+  [
+   "Nature Chemistry",
+   "Nat. Chem."
+  ],
+  [
+   "Nature Communications",
+   "Nat. Commun."
+  ],
+  [
+   "Nature Energy",
+   "Nat. Energy"
+  ],
+  [
+   "Nature Materials",
+   "Nat. Mater."
+  ],
+  [
+   "Nature Nanotechnology",
+   "Nat. Nanotechnol."
+  ],
+  [
+   "Nature Protocols",
+   "Nat. Protoc."
+  ],
+  [
+   "Nature Reviews Chemistry",
+   "Nat. Rev. Chem."
+  ],
+  [
+   "Nature Reviews Materials",
+   "Nat. Rev. Mater."
+  ],
+  [
+   "Nature Sustainability",
+   "Nat. Sustain."
+  ],
+  [
+   "New Carbon Materials",
+   "New Carbon Mater."
+  ],
+  [
+   "New Journal of Chemistry",
+   "New J. Chem."
+  ],
+  [
+   "NPJ Clean Water",
+   "npj Clean Water"
+  ],
+  [
+   "npj Computational Materials",
+   "npj Comput. Mater."
+  ],
+  [
+   "Particuology",
+   "Particuology"
+  ],
+  [
+   "Physical Chemistry Chemical Physics",
+   "Phys. Chem. Chem. Phys."
+  ],
+  [
+   "Physical Review B",
+   "Phys. Rev. B"
+  ],
+  [
+   "Physical Review Letters",
+   "Phys. Rev. Lett."
+  ],
+  [
+   "Physical Review Materials",
+   "Phys. Rev. Mater."
+  ],
+  [
+   "Physical Review X",
+   "Phys. Rev. X"
+  ],
+  [
+   "Proceedings of the IEEE",
+   "Proc. IEEE"
+  ],
+  [
+   "Proceedings of the National Academy of Sciences",
+   "Proc. Natl. Acad. Sci. U.S.A."
+  ],
+  [
+   "Proceedings of the National Academy of Sciences of the United States of America",
+   "Proc. Natl. Acad. Sci. U.S.A."
+  ],
+  [
+   "Process Safety and Environmental Protection",
+   "Process Saf. Environ. Prot."
+  ],
+  [
+   "Processes",
+   "Processes"
+  ],
+  [
+   "Progress in Materials Science",
+   "Prog. Mater. Sci."
+  ],
+  [
+   "Pure and Applied Chemistry",
+   "Pure Appl. Chem."
+  ],
+  [
+   "Rare Metals",
+   "Rare Met."
+  ],
+  [
+   "Renewable and Sustainable Energy Reviews",
+   "Renew. Sustain. Energy Rev."
+  ],
+  [
+   "Renewable Energy",
+   "Renew. Energy"
+  ],
+  [
+   "Resources, Conservation and Recycling",
+   "Resour. Conserv. Recycl."
+  ],
+  [
+   "Resources, Environment and Sustainability",
+   "Resour. Environ. Sustain."
+  ],
+  [
+   "RSC Advances",
+   "RSC Adv."
+  ],
+  [
+   "RSC Sustainability",
+   "RSC Sustain."
+  ],
+  [
+   "Science",
+   "Science"
+  ],
+  [
+   "Science Advances",
+   "Sci. Adv."
+  ],
+  [
+   "Science Bulletin",
+   "Sci. Bull."
+  ],
+  [
+   "Science China Chemistry",
+   "Sci. China Chem."
+  ],
+  [
+   "Science of the Total Environment",
+   "Sci. Total Environ."
+  ],
+  [
+   "Scientific Reports",
+   "Sci. Rep."
+  ],
+  [
+   "Scripta Materialia",
+   "Scr. Mater."
+  ],
+  [
+   "Separation and Purification Technology",
+   "Sep. Purif. Technol."
+  ],
+  [
+   "Separations",
+   "Separations"
+  ],
+  [
+   "Small",
+   "Small"
+  ],
+  [
+   "Small Methods",
+   "Small Methods"
+  ],
+  [
+   "Small Science",
+   "Small Sci."
+  ],
+  [
+   "Small Structures",
+   "Small Struct."
+  ],
+  [
+   "SoftwareX",
+   "SoftwareX"
+  ],
+  [
+   "Solid State Communications",
+   "Solid State Commun."
+  ],
+  [
+   "Solid State Ionics",
+   "Solid State Ion."
+  ],
+  [
+   "Surface Science",
+   "Surf. Sci."
+  ],
+  [
+   "Surfaces and Interfaces",
+   "Surf. Interfaces"
+  ],
+  [
+   "SusMat",
+   "SusMat"
+  ],
+  [
+   "Sustainable Energy & Fuels",
+   "Sustain. Energy Fuels"
+  ],
+  [
+   "Sustainable Materials and Technologies",
+   "Sustain. Mater. Technol."
+  ],
+  [
+   "Talanta",
+   "Talanta"
+  ],
+  [
+   "The Journal of Chemical Physics",
+   "J. Chem. Phys."
+  ],
+  [
+   "The Journal of Physical Chemistry",
+   "J. Phys. Chem."
+  ],
+  [
+   "The Journal of Physical Chemistry B",
+   "J. Phys. Chem. B"
+  ],
+  [
+   "The Journal of Physical Chemistry C",
+   "J. Phys. Chem. C"
+  ],
+  [
+   "The Journal of Physical Chemistry Letters",
+   "J. Phys. Chem. Lett."
+  ],
+  [
+   "Transactions of Nonferrous Metals Society of China",
+   "Trans. Nonferrous Met. Soc. China"
+  ],
+  [
+   "Transactions of the Faraday Society",
+   "Trans. Faraday Soc."
+  ],
+  [
+   "Transactions of Tianjin University",
+   "Trans. Tianjin Univ."
+  ],
+  [
+   "Trends in Chemistry",
+   "Trends Chem."
+  ],
+  [
+   "Tungsten",
+   "Tungsten"
+  ],
+  [
+   "Waste Management",
+   "Waste Manage."
+  ],
+  [
+   "Water Research",
+   "Water Res."
+  ],
+  [
+   "WIREs Computational Molecular Science",
+   "WIREs Comput. Mol. Sci."
+  ],
+  [
+   "Zeitschrift für Naturforschung B",
+   "Z. Naturforsch. B"
+  ]
+ ]
+}

@@ -277,7 +277,41 @@ RefTidyPlugin = {
       itemType,
       publicationTitle: item.getField('publicationTitle'),
       journalAbbreviation: item.getField('journalAbbreviation'),
+      issn: item.getField('ISSN'),
     });
+  },
+
+  /* ---------- Preview dialog ---------- */
+
+  SOURCE_LABEL: { title: '对照表', issn: '对照表（ISSN）', variant: '对照表（刊名变体）', reverse: '对照表（反查）', ltwa: '规则生成' },
+  REASON_LABEL: {
+    'user-dotted': '已有带点缩写，不覆盖', 'already-ok': '已经是规范缩写', unconfirmed: '现有缩写与生成结果不一致，无法确认',
+    'not-journal': '不是期刊论文', 'no-title': '没有刊名', 'cannot-generate': '无法生成（如中文刊名）',
+  },
+
+  sourceLabel(dec) {
+    return dec.source === 'ltwa' ? this.SOURCE_LABEL.ltwa : (this.SOURCE_LABEL[dec.via] || this.SOURCE_LABEL.title);
+  },
+
+  /* Modal list of changes; returns the indices the user kept ticked, or null if cancelled. */
+  showPreview(win, io) {
+    io.accepted = false;
+    io.selected = [];
+    io.exportCSV = (dlg, text, name) => this.exportCSV(dlg, text, name).catch(e => Zotero.logError(e));
+    win.openDialog('chrome://reftidy/content/preview.xhtml', 'reftidy-preview',
+      'chrome,dialog,modal,resizable,centerscreen,width=1000,height=640', io);
+    return io.accepted ? io.selected : null;
+  },
+
+  async exportCSV(dlg, text, name) {
+    const { FilePicker } = ChromeUtils.importESModule('chrome://zotero/content/modules/filePicker.mjs');
+    const fp = new FilePicker();
+    fp.init(dlg, '导出 CSV', fp.modeSave);
+    fp.appendFilter('CSV', '*.csv');
+    fp.defaultString = name;
+    const rv = await fp.show();
+    if (rv !== fp.returnOK && rv !== fp.returnReplace) return;
+    await Zotero.File.putContentsAsync(fp.file, '﻿' + text);       // BOM so Excel reads UTF-8
   },
 
   /* ---------- Subscript batch ---------- */
@@ -307,15 +341,7 @@ RefTidyPlugin = {
       for (const { item, old, title } of todo) {
         item.setField('title', title);
         await item.saveTx();
-        batch.push({
-          l: item.libraryID,
-          k: item.key,
-          f: 'title',
-          o: old,
-          n: title,
-          tagAdded: false,
-          tagRemoved: false,
-        });
+        batch.push({ l: item.libraryID, k: item.key, f: 'title', o: old, n: title, tagAdded: false, tagRemoved: false });
         done++;
         if (prog && (done % 10 === 0 || done === todo.length)) {
           prog.setProgress(Math.round((done / todo.length) * 100));
@@ -325,7 +351,7 @@ RefTidyPlugin = {
     } finally {
       if (pw) pw.close();
     }
-    if (remember && batch.length) Zotero.Prefs.set(this.PREF_LAST, JSON.stringify(batch), true);
+    if (remember && batch.length) await this.pushUndo(batch);
     return batch;
   },
 
@@ -340,11 +366,17 @@ RefTidyPlugin = {
     const all = await Zotero.Items.getAll(Zotero.Libraries.userLibraryID, true, false);
     const todo = this.planSubscript(all);
     if (!todo.length) { this.toast('我的文库中没有需要加下标的标题'); return; }
-    const ok = Services.prompt.confirm(win, 'RefTidy',
-      `将在“我的文库”中修改 ${todo.length} 条标题（只改标题里的化学式下标）。\n` +
-      `完成后可用“工具 → RefTidy → 撤销上一次批量处理”恢复。\n\n继续吗？`);
-    if (!ok) return;
-    const batch = await this.applySubscriptPlan(todo, true);
+    const picked = this.showPreview(win, {
+      summary: `“我的文库”中有 ${todo.length} 条标题含化学式，将加上下标（只改标题里的化学式）。可以取消勾选不想改的条目，完成后可用“工具 → RefTidy → 撤销上一次批量处理”恢复。`,
+      verb: '修改',
+      columns: ['标题（原值）', '新值（加下标后）'],
+      newCol: 1, oldCol: 0,
+      rows: todo.map(t => ({ cells: [t.old, t.title], source: '化学式下标', checked: true })),
+      skipColumns: ['说明'],
+      skipped: [],
+    });
+    if (!picked || !picked.length) return;
+    const batch = await this.applySubscriptPlan(picked.map(i => todo[i]), true);
     this.toast(`已处理 ${batch.length} 条标题`);
   },
 
@@ -352,6 +384,7 @@ RefTidyPlugin = {
 
   planAbbrev(items) {
     const todo = [];
+    const skipped = [];
     const counts = { table: 0, ltwa: 0, alreadyOk: 0, unconfirmed: 0, notJournal: 0, other: 0 };
     for (const item of items) {
       if (!item || !item.isRegularItem() || !item.library.editable) continue;
@@ -363,20 +396,21 @@ RefTidyPlugin = {
       } else {
         if (dec.reason === 'user-dotted' || dec.reason === 'already-ok') counts.alreadyOk++;
         else if (dec.reason === 'unconfirmed') counts.unconfirmed++;
-        else if (dec.reason === 'not-journal') counts.notJournal++;
+        else if (dec.reason === 'not-journal') { counts.notJournal++; continue; }
         else counts.other++;
+        skipped.push({ item, dec });
       }
     }
     counts.totalSet = counts.table + counts.ltwa;
     counts.totalSkip = counts.alreadyOk + counts.unconfirmed + counts.notJournal + counts.other;
-    return { todo, counts };
+    return { todo, skipped, counts };
   },
 
   formatSkipSummary(c) {
     return `跳过 ${c.totalSkip} 条（已有规范缩写 ${c.alreadyOk}，无法确认 ${c.unconfirmed}，非期刊论文 ${c.notJournal}，其他 ${c.other}）`;
   },
 
-  async runAbbrevBatch(win, items, { confirm = false } = {}) {
+  async runAbbrevBatch(win, items, { preview = false, scope = '' } = {}) {
     try {
       await this.ensureAbbrevReady();
     } catch (e) {
@@ -384,7 +418,7 @@ RefTidyPlugin = {
       this.toast('无法加载期刊缩写数据，请在“帮助 → 调试输出”或错误控制台查看详情');
       return;
     }
-    const { todo, counts: c } = this.planAbbrev(items);
+    let { todo, skipped, counts: c } = this.planAbbrev(items);
     if (!todo.length) {
       this.toast(c.totalSkip
         ? `没有需要补全的期刊缩写（${this.formatSkipSummary(c)}）。`
@@ -392,11 +426,26 @@ RefTidyPlugin = {
       return;
     }
 
-    if (confirm) {
-      const msg =
-        `将补全 ${c.totalSet} 条期刊缩写：内置对照表 ${c.table} 条，按 ISO 4 规则生成 ${c.ltwa} 条（加标签 ${RTAbbrev.TAG}，方便抽查）。` +
-        `${this.formatSkipSummary(c)}。继续吗？`;
-      if (!Services.prompt.confirm(win, 'RefTidy', msg)) return;
+    if (preview) {
+      const field = (item, f) => { try { return item.getField(f); } catch (e) { return ''; } };
+      const picked = this.showPreview(win, {
+        summary: `${scope}将补全 ${c.totalSet} 条期刊缩写：对照表 ${c.table} 条，按 ISO 4 规则生成 ${c.ltwa} 条（会加标签 ${RTAbbrev.TAG}，方便抽查）。` +
+          `${this.formatSkipSummary(c)}。可以取消勾选不想改的条目；完成后可以撤销。`,
+        verb: '补全',
+        columns: ['文献标题', '期刊', '原缩写', '新缩写', '来源'],
+        oldCol: 2, newCol: 3,
+        rows: todo.map(({ item, dec }) => ({
+          cells: [field(item, 'title'), field(item, 'publicationTitle'), field(item, 'journalAbbreviation') || '（空）', dec.value, this.sourceLabel(dec)],
+          source: this.sourceLabel(dec),
+          checked: true,
+        })),
+        skipColumns: ['文献标题', '期刊', '现有缩写', '原因'],
+        skipped: skipped.map(({ item, dec }) => ({
+          cells: [field(item, 'title'), field(item, 'publicationTitle'), field(item, 'journalAbbreviation'), this.REASON_LABEL[dec.reason] || dec.reason],
+        })),
+      });
+      if (!picked || !picked.length) return;
+      todo = picked.map(i => todo[i]);
     }
 
     const batch = [];
@@ -424,15 +473,7 @@ RefTidyPlugin = {
           tagRemoved = true;
         }
         await item.saveTx();
-        batch.push({
-          l: item.libraryID,
-          k: item.key,
-          f: 'journalAbbreviation',
-          o: oldVal,
-          n: dec.value,
-          tagAdded,
-          tagRemoved,
-        });
+        batch.push({ l: item.libraryID, k: item.key, f: 'journalAbbreviation', o: oldVal, n: dec.value, tagAdded, tagRemoved });
         done++;
         if (prog && (done % 10 === 0 || done === todo.length)) {
           prog.setProgress(Math.round((done / todo.length) * 100));
@@ -443,15 +484,23 @@ RefTidyPlugin = {
       if (pw) pw.close();
     }
 
-    if (batch.length) Zotero.Prefs.set(this.PREF_LAST, JSON.stringify(batch), true);
+    if (batch.length) await this.pushUndo(batch);
     await this.recordAuto(
       todo.filter(t => t.dec.source === 'ltwa').map(t => ({ l: t.item.libraryID, k: t.item.key, v: t.dec.value })),
       todo.filter(t => t.dec.source !== 'ltwa').map(t => ({ l: t.item.libraryID, k: t.item.key })),
     );
+    const nT = todo.filter(t => t.dec.source === 'table').length;
     this.toast(
-      `已补全 ${batch.length} 条期刊缩写：内置对照表 ${c.table} 条，按 ISO 4 规则生成 ${c.ltwa} 条（加标签 ${RTAbbrev.TAG}，方便抽查）。` +
-      `${this.formatSkipSummary(c)}。`
+      `已补全 ${batch.length} 条期刊缩写：对照表 ${nT} 条，按 ISO 4 规则生成 ${batch.length - nT} 条（加标签 ${RTAbbrev.TAG}，方便抽查）。` +
+      (preview ? '' : `${this.formatSkipSummary(c)}。`)
     );
+  },
+
+  /* Zotero 10 replaced getSelectedCollection() with getSelectedCollections(); Zotero 7 only has the former */
+  selectedCollection(win) {
+    const zp = win.ZoteroPane;
+    if (typeof zp.getSelectedCollections === 'function') return zp.getSelectedCollections()[0] || null;
+    return zp.getSelectedCollection();
   },
 
   collectCollectionItems(rootCol) {
@@ -472,28 +521,60 @@ RefTidyPlugin = {
 
   async runSelectedAbbrev(win) {
     const items = win.ZoteroPane.getSelectedItems();
-    await this.runAbbrevBatch(win, items, { confirm: false });
+    await this.runAbbrevBatch(win, items, { preview: false });
   },
 
   async runCollectionAbbrev(win) {
-    const col = win.ZoteroPane.getSelectedCollection();
+    const col = this.selectedCollection(win);
     if (!col) return;
     const items = this.collectCollectionItems(col);
-    await this.runAbbrevBatch(win, items, { confirm: true });
+    await this.runAbbrevBatch(win, items, { preview: true, scope: `分类“${col.name}”（含子分类）中` });
   },
 
   async runAllAbbrev(win) {
     const all = await Zotero.Items.getAll(Zotero.Libraries.userLibraryID, true, false);
-    await this.runAbbrevBatch(win, all, { confirm: true });
+    await this.runAbbrevBatch(win, all, { preview: true, scope: '“我的文库”中' });
   },
 
-  /* ---------- Undo ---------- */
+  /* ---------- Undo: last 5 batches, each in its own file under <data dir>/reftidy/undo/ ---------- */
+
+  PREF_UNDO: 'extensions.reftidy.undoStack',   // JSON array of slot numbers 0..4, newest last
+  UNDO_SLOTS: 5,
+
+  undoPath(slot) {
+    const sep = Zotero.isWin ? '\\' : '/';
+    return this.recordDir() + sep + 'undo' + sep + `batch-${slot}.json`;
+  },
+
+  undoStack() {
+    try { const s = JSON.parse(Zotero.Prefs.get(this.PREF_UNDO, true) || '[]'); return Array.isArray(s) ? s : []; } catch (e) { return []; }
+  },
+
+  async pushUndo(batch) {
+    const stack = this.undoStack();
+    let slot = [...Array(this.UNDO_SLOTS).keys()].find(i => !stack.includes(i));
+    if (slot === undefined) slot = stack.shift();                    // overwrite the oldest
+    await Zotero.File.createDirectoryIfMissingAsync(this.recordDir());
+    await Zotero.File.createDirectoryIfMissingAsync(this.recordDir() + (Zotero.isWin ? '\\' : '/') + 'undo');
+    await Zotero.File.putContentsAsync(this.undoPath(slot), JSON.stringify({ time: Date.now(), entries: batch }));
+    stack.push(slot);
+    Zotero.Prefs.set(this.PREF_UNDO, JSON.stringify(stack), true);
+    Zotero.Prefs.set(this.PREF_LAST, '[]', true);                   // legacy single-batch slot (≤ 2.0.1) is superseded
+  },
 
   async undo(win) {
+    const stack = this.undoStack();
     let batch = [];
-    try { batch = JSON.parse(Zotero.Prefs.get(this.PREF_LAST, true) || '[]'); } catch (e) {}
+    let slot = null;
+    if (stack.length) {
+      slot = stack[stack.length - 1];
+      try { batch = JSON.parse(await Zotero.File.getContentsAsync(this.undoPath(slot))).entries || []; } catch (e) { Zotero.logError(e); }
+    } else {
+      try { batch = JSON.parse(Zotero.Prefs.get(this.PREF_LAST, true) || '[]'); } catch (e) {}
+    }
     if (!batch.length) { this.toast('没有可以撤销的批量处理'); return; }
-    if (!Services.prompt.confirm(win, 'RefTidy', `恢复上一次批量处理的 ${batch.length} 条记录？`)) return;
+    const more = stack.length > 1 ? `\n\n（还保存着更早的 ${stack.length - 1} 次，可以继续撤销。）` : '';
+    if (!Services.prompt.confirm(win, 'RefTidy', `恢复上一次批量处理的 ${batch.length} 条记录？${more}`)) return;
     let n = 0;
     const dropped = [];
     for (const b of batch) {
@@ -508,8 +589,13 @@ RefTidyPlugin = {
       n++;
     }
     await this.recordAuto([], dropped);
-    Zotero.Prefs.set(this.PREF_LAST, '[]', true);
-    this.toast(`已恢复 ${n} 条记录`);
+    if (slot !== null) {
+      stack.pop();
+      Zotero.Prefs.set(this.PREF_UNDO, JSON.stringify(stack), true);
+    } else {
+      Zotero.Prefs.set(this.PREF_LAST, '[]', true);
+    }
+    this.toast(`已恢复 ${n} 条记录` + (n < batch.length ? `（${batch.length - n} 条之后又被改过，未动）` : ''));
   },
 
   toast(msg) {
@@ -552,7 +638,7 @@ RefTidyPlugin = {
       });
       colAbbr.addEventListener('command', () => this.runCollectionAbbrev(win).catch(e => Zotero.logError(e)));
       const onColShow = () => {
-        const hide = !win.ZoteroPane.getSelectedCollection();
+        const hide = !this.selectedCollection(win);
         colSep.hidden = hide;
         colAbbr.hidden = hide;
       };
