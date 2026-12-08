@@ -5,16 +5,23 @@
    On "apply" it sets io.accepted = true and io.selected = [row indices]. */
 (function () {
   const io = window.arguments[0];
+  const L = io.l10n;
   const $ = id => document.getElementById(id);
   let tab = 'todo';
 
+  // static texts in the plugin's interface language
+  document.title = L.title;
+  document.documentElement.lang = L.lang === 'en' ? 'en' : 'zh-CN';
+  $('search').placeholder = L.search;
+  for (const id of ['all', 'none', 'invert', 'export', 'cancel']) $(id).textContent = L[id];
+
   $('summary').textContent = io.summary;
-  $('tab-todo').textContent = `将要修改（${io.rows.length}）`;
-  $('tab-skip').textContent = `跳过（${io.skipped.length}）`;
+  $('tab-todo').textContent = L.tabTodo(io.rows.length);
+  $('tab-skip').textContent = L.tabSkip(io.skipped.length);
 
   const sources = [...new Set(io.rows.map(r => r.source))];
   const sel = $('source');
-  for (const [v, label] of [['', '全部来源'], ...sources.map(s => [s, s])]) {
+  for (const [v, label] of [['', L.allSources], ...sources.map(s => [s, s])]) {
     const o = document.createElement('option');
     o.value = v;
     o.textContent = label;
@@ -78,8 +85,8 @@
 
   function count() {
     const n = io.rows.filter(r => r.checked).length;
-    $('count').textContent = `已勾选 ${n} / ${io.rows.length} 条`;
-    $('ok').textContent = `${io.verb}所选（${n}）`;
+    $('count').textContent = L.count(n, io.rows.length);
+    $('ok').textContent = L.ok(io.verb, n);
     $('ok').disabled = n === 0;
   }
 
@@ -95,13 +102,13 @@
   const csvCell = s => (/[",\r\n]/.test(String(s)) ? '"' + String(s).replace(/"/g, '""') + '"' : String(s));
   $('export').addEventListener('click', () => {
     const todo = tab === 'todo';
-    const head = todo ? ['勾选', ...io.columns] : io.skipColumns;
+    const head = todo ? [L.csvTicked, ...io.columns] : io.skipColumns;
     const lines = [head.map(csvCell).join(',')];
     for (const { r } of visible(todo ? io.rows : io.skipped)) {
-      lines.push((todo ? [r.checked ? '是' : '否', ...r.cells] : r.cells).map(csvCell).join(','));
+      lines.push((todo ? [r.checked ? L.yes : L.no, ...r.cells] : r.cells).map(csvCell).join(','));
     }
     // plain \n: Zotero.File.putContentsAsync turns it into \r\n on Windows
-    io.exportCSV(window, lines.join('\n') + '\n', todo ? 'RefTidy-改动清单.csv' : 'RefTidy-跳过的条目.csv');
+    io.exportCSV(window, lines.join('\n') + '\n', todo ? L.csvTodo : L.csvSkip);
   });
 
   $('cancel').addEventListener('click', () => window.close());

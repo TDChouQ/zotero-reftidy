@@ -21,7 +21,7 @@ jobs:
           python-version: '3.12'
 
       - name: Syntax check
-        run: for f in addon/*.js tests/*.js; do node --check "$f"; done
+        run: for f in addon/*.js addon/content/*.js scripts/*.js tests/*.js; do node --check "$f"; done
 
       - name: Data files are valid JSON
         run: for f in addon/manifest.json addon/data/*.json update.json; do python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f"; done
@@ -31,6 +31,9 @@ jobs:
 
       - name: Subscript tests
         run: node tests/test_subscript.js
+
+      - name: Interface strings (Chinese / English)
+        run: node tests/test_i18n.js
 
       - name: Build xpi
         run: |

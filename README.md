@@ -1,5 +1,7 @@
 # RefTidy · 文献信息整理
 
+**中文** | [English](README.en.md)
+
 <img src="addon/icons/icon96.png" width="72" align="right" alt="RefTidy icon">
 
 一个用于 Zotero 7–10 的轻量文献信息整理插件，提供两项常用功能：
@@ -30,12 +32,13 @@
 
 - `新条目自动加下标`（`extensions.reftidy.subOnAdd`，默认开启）
 - `新条目自动补全期刊缩写`（`extensions.reftidy.abbrOnAdd`，默认开启）
+- `界面语言`：中文（默认）或 English（`extensions.reftidy.lang`），菜单、提示和改动清单随之切换，立即生效
 
 ## 期刊缩写判定规则
 
 仅处理 `journalArticle`（期刊论文），其余文献类型直接跳过：
 
-1. **优先查内置对照表**（`addon/data/journals.json`，约 3,700 种化学、材料、能源、环境期刊）：
+1. **优先查内置对照表**（`addon/data/journals.json`，约 3,900 种化学、材料、能源、环境期刊）：
    - 刊名做 HTML 实体解码、去标签、Unicode NFKC、小写、去标点与句首 `the` 后精确匹配；
    - 刊名对不上时按条目的 **ISSN** 匹配（ISSN 字段可含多个 ISSN）。期刊改名后 ISSN 不变，所以多个候选或刊名明显不同时以刊名为准，例如 `Applied Catalysis B: Environmental` 的老文章仍得到 `Appl. Catal. B Environ.`；
    - 再试**刊名变体**：带副标题、括号或 PubMed 式写法（如 `Journal of materials chemistry. A, Materials for energy and sustainability`）时，取开头能对上表中刊名的最长部分；`Journal of Physics` 这类系列刊名的前半段不算。
@@ -83,12 +86,13 @@ python scripts/build_ltwa.py <path-to-ltwa_20210702.csv>  # 从 LTWA CSV 生成 
 node scripts/build_journals.js <jabref-dir> <titleFile.csv> [conflicts.csv]  # 生成 journals.json，冲突条目写入 conflicts.csv
 node tests/test_subscript.js                             # 运行化学式下标测试
 node tests/test_abbrev.js                                # 运行期刊缩写与判定测试
+node tests/test_i18n.js                                  # 检查中英文界面文字是否一一对应
 python scripts/build.py                                  # 打包到 dist/RefTidy-<version>.xpi 并更新 update.json
 ```
 
 发布新版本：更新 `addon/manifest.json` 版本号 → 运行 `python scripts/build.py` → 提交并推送 `update.json` → 执行 `gh release create v<version> dist/RefTidy-<version>.xpi`。
 
-代码结构：化学式规则在 `addon/subscript.js`，期刊缩写与判定逻辑在 `addon/abbrev.js`，Zotero 菜单/自动整理/批量与撤销在 `addon/plugin.js`，设置面板在 `addon/prefs.xhtml`。图标由 `python scripts/make_icons.py` 生成（只需 Pillow）。
+代码结构：化学式规则在 `addon/subscript.js`，期刊缩写与判定逻辑在 `addon/abbrev.js`，Zotero 菜单/自动整理/批量与撤销在 `addon/plugin.js`，设置面板在 `addon/prefs.xhtml`。界面文字（中文 / 英文）在 `addon/i18n.js`。图标由 `python scripts/make_icons.py` 生成（只需 Pillow）。
 
 每次推送到 `main` 或提交 PR 时，GitHub Actions（`.github/workflows/test.yml`）会自动运行两套测试并试打包。
 

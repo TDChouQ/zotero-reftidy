@@ -1,20 +1,36 @@
 <vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
       xmlns:html="http://www.w3.org/1999/xhtml"
-      id="reftidy-prefpane">
+      id="reftidy-prefpane"
+      onload="Zotero.RefTidyPrefs &amp;&amp; Zotero.RefTidyPrefs.init(window)">
+  <!-- Texts are set by RefTidyPlugin.initPrefsPane() in the language chosen below (addon/i18n.js); the Chinese here is the fallback. -->
   <groupbox>
-    <label><html:h2>新条目自动整理</html:h2></label>
+    <label><html:h2 id="reftidy-pref-heading">新条目自动整理</html:h2></label>
     <checkbox id="reftidy-pref-sub"
               label="新条目自动加下标"
               preference="extensions.reftidy.subOnAdd"/>
-    <description style="margin-inline-start: 24px; opacity: 0.75;">
+    <description id="reftidy-pref-sub-desc" style="margin-inline-start: 24px; opacity: 0.75;">
       新加入文库的文献标题中含有化学式（如 LiFePO4）时，自动添加 &lt;sub&gt; 下标标记。
     </description>
     <checkbox id="reftidy-pref-abbr"
               label="新条目自动补全期刊缩写"
               preference="extensions.reftidy.abbrOnAdd"
               style="margin-top: 8px;"/>
-    <description style="margin-inline-start: 24px; opacity: 0.75;">
-      新加入文库的期刊论文自动补全 ISO 4 带点格式缩写（优先查内置对照表，未命中时按 LTWA 规则生成并加标签 reftidy:abbr-auto）。
+    <description id="reftidy-pref-abbr-desc" style="margin-inline-start: 24px; opacity: 0.75;">
+      新加入文库的期刊论文自动补全 ISO 4 带点格式缩写（先查内置对照表，查不到再按 LTWA 规则生成并加标签 reftidy:abbr-auto）。
+    </description>
+  </groupbox>
+  <groupbox>
+    <label><html:h2 id="reftidy-pref-lang-heading">界面语言</html:h2></label>
+    <hbox align="center">
+      <menulist id="reftidy-pref-lang" preference="extensions.reftidy.lang" native="true">
+        <menupopup>
+          <menuitem label="中文" value="zh"/>
+          <menuitem label="English" value="en"/>
+        </menupopup>
+      </menulist>
+    </hbox>
+    <description id="reftidy-pref-lang-desc" style="opacity: 0.75;">
+      菜单、提示和改动清单使用的语言，切换后立即生效。
     </description>
   </groupbox>
 </vbox>

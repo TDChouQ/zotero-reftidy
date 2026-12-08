@@ -12,9 +12,11 @@ async function startup({ id, version, rootURI }) {
   chromeHandle = aomStartup.registerChrome(Services.io.newURI(rootURI + 'manifest.json'), [
     ['content', 'reftidy', rootURI + 'content/'],
   ]);
-  Services.scriptloader.loadSubScript(rootURI + 'subscript.js');
-  Services.scriptloader.loadSubScript(rootURI + 'abbrev.js');
-  Services.scriptloader.loadSubScript(rootURI + 'plugin.js');
+  // ignoreCache: the script URL stays the same across versions (jar:…/reftidy@tdcq.local.xpi!/plugin.js), so after an
+  // update Firefox's script cache could otherwise keep running the previous version's code
+  for (const f of ['i18n.js', 'subscript.js', 'abbrev.js', 'plugin.js']) {
+    Services.scriptloader.loadSubScriptWithOptions(rootURI + f, { target: globalThis, ignoreCache: true });
+  }
   await RefTidyPlugin.init({ id, version, rootURI });
   for (const win of Zotero.getMainWindows()) RefTidyPlugin.addMenus(win);
 }
