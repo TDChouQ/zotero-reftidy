@@ -60,6 +60,9 @@
 | NaNi1/3Fe1/3Mn1/3O2 | NaNi<sub>1/3</sub>Fe<sub>1/3</sub>Mn<sub>1/3</sub>O<sub>2</sub> |
 | Na3V2(PO4)3 | Na<sub>3</sub>V<sub>2</sub>(PO<sub>4</sub>)<sub>3</sub> |
 | Ti3C2Tx、SiOx | Ti<sub>3</sub>C<sub>2</sub>T<sub>x</sub>、SiO<sub>x</sub> |
+| Li x Mn 1- y Co y O 2（导入时被空格拆开） | Li<sub>x</sub>Mn<sub>1-y</sub>Co<sub>y</sub>O<sub>2</sub> |
+
+有些数据库把下标作为单独的格式标记提供，导入 Zotero 时标记被去掉、留下空格，化学式就被拆成 `Li x Mn 1- y Co y O 2`、`LiMn 2 O 4` 这样。插件会把这种被拆开的化学式拼回去再加下标；只有整段都能拼成一个化学式时才改，`In 2 steps`、`Li 5 V`、`Figure S 2` 这类不会动。
 
 不会被改动的写法：离子（`Fe3+`）、层状氧化物结构标记（`P2-type`、`O3-type`）、软件名（`CP2K`）、常见缩略词（`NCM811`、`CO2RR`、`COVID-19`），以及已手动包含 `<sub>`/`<sup>` 的标题。
 

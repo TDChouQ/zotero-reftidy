@@ -56,6 +56,8 @@ Only journal articles are processed.
 | LiMnxFe1-xPO4 | LiMn<sub>x</sub>Fe<sub>1-x</sub>PO<sub>4</sub> |
 | Na3V2(PO4)3 | Na<sub>3</sub>V<sub>2</sub>(PO<sub>4</sub>)<sub>3</sub> |
 
+Formulas that arrive split by spaces are joined again: some databases deliver subscripts as separate markup, and when it is dropped on import the title reads `Li x Mn 1- y Co y O 2` or `LiMn 2 O 4`. RefTidy closes such a run up (`Li<sub>x</sub>Mn<sub>1-y</sub>Co<sub>y</sub>O<sub>2</sub>`) only when the whole run forms one formula, so `In 2 steps`, `Li 5 V` or `Figure S 2` stay as they are.
+
 Left unchanged: ions (`Fe3+`), layered-oxide labels (`P2-type`), software names (`CP2K`), common acronyms (`NCM811`, `CO2RR`, `COVID-19`), and titles that already contain `<sub>`/`<sup>`.
 
 ## Data sources
